@@ -1,6 +1,7 @@
 import { isStaffRole } from "@/lib/constants";
+import { enrichStoredNote } from "@/lib/enrich-note";
 import { accountFromRequest, canReadNote, jsonError } from "@/lib/note-access";
-import { clientNote, moderateStoredNote, readStoredNote, resubmitStoredNote } from "@/lib/note-store";
+import { clientNote, moderateStoredNote, myRatingFor, readStoredNote, resubmitStoredNote } from "@/lib/note-store";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -14,7 +15,7 @@ export async function GET(request: Request, context: Context) {
     if (!canReadNote(note, access)) {
       return Response.json({ error: "This note is not public yet." }, { status: 403 });
     }
-    return Response.json({ note: clientNote(note) });
+    return Response.json({ note: clientNote(note), myRating: await myRatingFor(id, viewer?.account.uid) });
   } catch (error) {
     return jsonError(error);
   }
@@ -25,8 +26,10 @@ export async function POST(request: Request, context: Context) {
     const viewer = await accountFromRequest(request, true);
     if (!viewer) return Response.json({ error: "Sign in again to continue." }, { status: 401 });
     const { id } = await context.params;
-    const note = await resubmitStoredNote(viewer.account, id, await request.formData());
-    return Response.json({ note });
+    const resubmitted = await resubmitStoredNote(viewer.account, id, await request.formData());
+    await enrichStoredNote(resubmitted.id);
+    const stored = await readStoredNote(resubmitted.id);
+    return Response.json({ note: stored ? clientNote(stored) : resubmitted });
   } catch (error) {
     return jsonError(error);
   }

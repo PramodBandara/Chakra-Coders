@@ -8,12 +8,66 @@ import { useAuth } from "@/components/auth-provider";
 import { SignInButton } from "@/components/sign-in-button";
 import { isStaffRole } from "@/lib/constants";
 
-const links = [
-  { href: "/", label: "Library", mark: "L" },
-  { href: "/upload", label: "Upload", mark: "U", signedIn: true },
-  { href: "/dashboard", label: "Dashboard", mark: "D", signedIn: true },
-  { href: "/admin", label: "Review", mark: "R", staff: true },
+type NavIconName = "library" | "upload" | "dashboard" | "review";
+
+const links: { href: string; label: string; icon: NavIconName; signedIn?: boolean; staff?: boolean }[] = [
+  { href: "/", label: "Library", icon: "library" },
+  { href: "/upload", label: "Upload", icon: "upload", signedIn: true },
+  { href: "/dashboard", label: "Dashboard", icon: "dashboard", signedIn: true },
+  { href: "/admin", label: "Review", icon: "review", staff: true },
 ];
+
+function NavIcon({ name }: { name: NavIconName | "sign-out" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-[18px] w-[18px] shrink-0"
+      aria-hidden
+    >
+      {name === "library" && (
+        <>
+          <rect width="8" height="18" x="3" y="3" rx="1" />
+          <path d="M7 3v18" />
+          <path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z" />
+        </>
+      )}
+      {name === "upload" && (
+        <>
+          <path d="M12 3v12" />
+          <path d="m17 8-5-5-5 5" />
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        </>
+      )}
+      {name === "dashboard" && (
+        <>
+          <rect width="7" height="7" x="3" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="14" rx="1" />
+          <rect width="7" height="7" x="3" y="14" rx="1" />
+        </>
+      )}
+      {name === "review" && (
+        <>
+          <rect width="8" height="4" x="8" y="2" rx="1" />
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+          <path d="m9 14 2 2 4-4" />
+        </>
+      )}
+      {name === "sign-out" && (
+        <>
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <path d="m16 17 5-5-5-5" />
+          <path d="M21 12H9" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 function roleLabel(role: string) {
   if (role === "admin") return "Admin";
@@ -66,15 +120,13 @@ export function SiteHeader() {
       return (
         <div className={`flex items-center gap-2 ${wide ? "w-full" : ""}`}>
           <span className={`${wide ? "hidden lg:inline" : "hidden sm:inline"} text-xs text-muted`}>{roleLabel(role)}</span>
-          <button type="button" className={`btn btn-quiet ${wide ? "w-full lg:w-auto" : ""}`} onClick={() => void signOut()}>
-            {wide ? (
-              <>
-                <span className="lg:hidden">Out</span>
-                <span className="hidden lg:inline">Sign out</span>
-              </>
-            ) : (
-              "Sign out"
-            )}
+          <button
+            type="button"
+            className={`btn btn-quiet ${wide ? "w-full justify-center lg:w-auto lg:justify-start" : ""}`}
+            onClick={() => void signOut()}
+          >
+            <NavIcon name="sign-out" />
+            <span className={wide ? "hidden lg:inline" : ""}>Sign out</span>
           </button>
         </div>
       );
@@ -101,7 +153,7 @@ export function SiteHeader() {
                   active ? "bg-card font-medium text-ink shadow-sm" : "text-ink/80 hover:bg-card/80"
                 }`}
               >
-                <span className="grid h-6 w-6 place-items-center rounded text-xs text-muted">{link.mark}</span>
+                <NavIcon name={link.icon} />
                 <span className="hidden lg:inline">{link.label}</span>
               </Link>
             );
@@ -146,7 +198,9 @@ export function SiteHeader() {
               aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center gap-1 px-2 py-2 text-[11px] ${active ? "font-medium text-ink" : "text-muted"}`}
             >
-              <span className={`grid h-6 w-6 place-items-center rounded ${active ? "bg-active" : ""}`}>{link.mark}</span>
+              <span className={`grid h-6 w-6 place-items-center rounded ${active ? "bg-active" : ""}`}>
+                <NavIcon name={link.icon} />
+              </span>
               {link.label}
             </Link>
           );

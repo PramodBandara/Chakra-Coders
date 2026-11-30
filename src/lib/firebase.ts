@@ -1,4 +1,5 @@
 import { type FirebaseApp, getApp, getApps, initializeApp } from "firebase/app";
+import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
@@ -16,6 +17,24 @@ export function isFirebaseConfigured() {
   return Object.values(firebaseConfig).every((value) => typeof value === "string" && value.length > 0);
 }
 
+let appCheckStarted = false;
+
+function ensureAppCheck(app: FirebaseApp) {
+  if (appCheckStarted || typeof window === "undefined") return;
+  const siteKey = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+  if (!siteKey) return;
+  const debug = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN;
+  if (debug) {
+    (globalThis as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN =
+      debug === "true" ? true : debug;
+  }
+  appCheckStarted = true;
+  initializeAppCheck(app, {
+    provider: new ReCaptchaV3Provider(siteKey),
+    isTokenAutoRefreshEnabled: true,
+  });
+}
+
 function firebaseApp(): FirebaseApp {
   if (getApps().length > 0) return getApp();
   return initializeApp({
@@ -31,6 +50,7 @@ function firebaseApp(): FirebaseApp {
 export function getFirebase() {
   if (!isFirebaseConfigured()) return null;
   const app = firebaseApp();
+  ensureAppCheck(app);
   return {
     app,
     auth: getAuth(app),

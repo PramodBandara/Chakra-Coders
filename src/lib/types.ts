@@ -15,6 +15,19 @@ export type UserProfile = {
   createdAt: Date | null;
 };
 
+export type AiFlagKind = "blurry" | "wrong-subject" | "off-topic" | "inappropriate";
+
+export type AiFlag = {
+  kind: AiFlagKind;
+  reason: string;
+};
+
+export type QuizQuestion = {
+  prompt: string;
+  choices: string[];
+  answer: number;
+};
+
 export type Note = {
   id: string;
   uploaderId: string;
@@ -22,6 +35,9 @@ export type Note = {
   description: string;
   lessonName: string | null;
   tags: string[];
+  summary: string | null;
+  searchText: string | null;
+  aiFlags: AiFlag[];
   status: NoteStatus;
   fileUrl: string;
   fileType: NoteFileType;

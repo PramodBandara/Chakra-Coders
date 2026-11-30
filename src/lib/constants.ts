@@ -1,4 +1,8 @@
-export const PRIOR_SCORE = 3.5;
+export const PRIOR_SCORE = 5;
+
+export const APPROVAL_KARMA = 10;
+
+export const RATING_PRIOR_VOTES = 5;
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
@@ -9,6 +13,10 @@ export const MAX_DESCRIPTION_LENGTH = 1000;
 export const MAX_LESSON_NAME_LENGTH = 120;
 
 export const MAX_TAGS = 8;
+
+export const MAX_AI_SUGGESTS_PER_DAY = 12;
+
+export const MAX_AI_QUIZZES_PER_DAY = 15;
 
 export const SUBJECTS = [
   "Combined Mathematics",

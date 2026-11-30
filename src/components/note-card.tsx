@@ -7,16 +7,13 @@ export function NoteCard({ note }: { note: Note }) {
 
   return (
     <article className="flex h-full flex-col rounded-lg border border-line bg-card p-5 shadow-[0_1px_0_rgba(28,23,18,0.04)]">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-medium tracking-wide text-pine uppercase">{note.subject}</p>
-        <p className="text-xs text-muted uppercase">{note.fileType}</p>
-      </div>
+      <p className="text-xs font-medium tracking-wide text-pine uppercase">{note.subject}</p>
       <h2 className="mt-3 font-serif text-2xl leading-tight text-ink">
         <Link href={`/notes/${note.id}`} className="hover:text-pine">
           {title}
         </Link>
       </h2>
-      <p className="mt-3 line-clamp-3 text-sm leading-6 text-ink/75">{note.description}</p>
+      <p className="mt-3 line-clamp-2 text-sm leading-6 text-ink/75">{note.summary || note.description}</p>
       {note.tags.length > 0 ? (
         <ul className="mt-4 flex flex-wrap gap-2">
           {note.tags.map((tag) => (

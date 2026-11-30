@@ -33,12 +33,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme="light"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}
     >
-      <body className="min-h-dvh bg-white">
+      <head>
+        <script
+          id="theme-init"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var theme=localStorage.getItem("theme");if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme}catch(e){}})()`,
+          }}
+        />
+      </head>
+      <body className="min-h-dvh bg-paper">
         <AuthProvider>
           <div className="flex min-h-dvh flex-col md:flex-row">
-            <Suspense fallback={<div className="h-14 border-b border-line bg-white md:h-dvh md:w-[4.75rem] md:border-r lg:w-60" />}>
+            <Suspense fallback={<div className="h-14 border-b border-line bg-paper md:h-dvh md:w-[4.75rem] md:border-r lg:w-60" />}>
               <SiteHeader />
             </Suspense>
             <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10 lg:px-10 lg:py-10">{children}</main>

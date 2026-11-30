@@ -7,6 +7,7 @@ export type DirectoryPerson = {
   email: string;
   name: string;
   role: AccountRole;
+  karma: number;
   signedIn: boolean;
 };
 

@@ -33,7 +33,7 @@ function profileFromPerson(person: DirectoryPerson): UserProfile {
     name: person.name,
     email: person.email,
     role: person.role,
-    karma: 0,
+    karma: person.karma ?? 0,
     createdAt: null,
   };
 }

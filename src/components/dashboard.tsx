@@ -52,15 +52,11 @@ export function Dashboard() {
 
   return (
     <div className="grid gap-6">
-      <section className="grid gap-4 rounded-lg border border-line bg-card p-6 sm:grid-cols-3">
+      <section className="grid gap-4 rounded-lg border border-line bg-card p-6 sm:grid-cols-2">
         <div>
           <p className="text-xs tracking-wide text-muted uppercase">Signed in</p>
           <p className="mt-1 font-medium">{profile?.name ?? "Student"}</p>
           <p className="text-sm text-muted">{profile?.email ?? user.email}</p>
-        </div>
-        <div>
-          <p className="text-xs tracking-wide text-muted uppercase">Karma</p>
-          <p className="mt-1 font-serif text-3xl">{profile?.karma ?? 0}</p>
         </div>
         <div>
           <p className="text-xs tracking-wide text-muted uppercase">Role</p>

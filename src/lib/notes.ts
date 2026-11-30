@@ -1,5 +1,5 @@
 import { getFirebase } from "@/lib/firebase";
-import type { Note } from "@/lib/types";
+import type { Note, QuizQuestion } from "@/lib/types";
 import type { NoteInput } from "@/lib/notes-input";
 
 export type { NoteInput } from "@/lib/notes-input";
@@ -36,11 +36,16 @@ export function noteTitle(note: Pick<Note, "lessonName" | "subject">) {
   return note.lessonName || `${note.subject} notes`;
 }
 
+export type LibraryNote = Note & { myRating: number | null };
+
 export async function listApprovedNotes() {
-  const response = await fetch("/api/notes?view=library", { cache: "no-store" });
-  const body = await readJson<{ notes?: DatedNote[] }>(response);
+  const response = await fetch("/api/notes?view=library", { headers: await authHeader(false), cache: "no-store" });
+  const body = await readJson<{ notes?: Array<DatedNote & { myRating?: number | null }> }>(response);
   if (!response.ok) throw new Error(body.error || "Could not load notes.");
-  return (body.notes ?? []).map(revive);
+  return (body.notes ?? []).map((note) => ({
+    ...revive(note),
+    myRating: typeof note.myRating === "number" ? note.myRating : null,
+  }));
 }
 
 export async function listMyNotes(_uid: string) {
@@ -63,10 +68,21 @@ export async function listPendingNotes() {
 
 export async function getNote(noteId: string) {
   const response = await fetch(`/api/notes/${noteId}`, { headers: await authHeader(false), cache: "no-store" });
-  const body = await readJson<{ note?: DatedNote }>(response);
+  const body = await readJson<{ note?: DatedNote; myRating?: number | null }>(response);
   if (response.status === 404) return null;
-  if (!response.ok) throw new Error(body.error || "Could not open this note.");
-  return body.note ? revive(body.note) : null;
+  if (!response.ok || !body.note) throw new Error(body.error || "Could not open this note.");
+  return { note: revive(body.note), myRating: typeof body.myRating === "number" ? body.myRating : null };
+}
+
+export async function rateNote(noteId: string, score: number) {
+  const response = await fetch(`/api/notes/${noteId}/rating`, {
+    method: "POST",
+    headers: { ...(await authHeader(true)), "Content-Type": "application/json" },
+    body: JSON.stringify({ score }),
+  });
+  const body = await readJson<{ note?: DatedNote; myRating?: number }>(response);
+  if (!response.ok || !body.note) throw new Error(body.error || "Could not save the rating.");
+  return { note: revive(body.note), myRating: body.myRating ?? score };
 }
 
 function formDataFor(input: NoteInput) {
@@ -77,6 +93,31 @@ function formDataFor(input: NoteInput) {
   body.set("tags", input.tags);
   if (input.file) body.set("file", input.file);
   return body;
+}
+
+export async function suggestNoteFields(file: File) {
+  const body = new FormData();
+  body.set("file", file);
+  const response = await fetch("/api/ai/suggest", { method: "POST", headers: await authHeader(true), body });
+  const result = await readJson<{ suggestion?: { subject?: string; lessonName?: string; description?: string; tags?: string } }>(response);
+  if (!response.ok || !result.suggestion) throw new Error(result.error || "Could not suggest fields.");
+  return {
+    subject: result.suggestion.subject ?? "",
+    lessonName: result.suggestion.lessonName ?? "",
+    description: result.suggestion.description ?? "",
+    tags: result.suggestion.tags ?? "",
+  };
+}
+
+export async function startQuiz(noteId: string, fresh = false) {
+  const response = await fetch(`/api/notes/${noteId}/quiz`, {
+    method: "POST",
+    headers: { ...(await authHeader(true)), "Content-Type": "application/json" },
+    body: JSON.stringify({ fresh }),
+  });
+  const body = await readJson<{ questions?: QuizQuestion[] }>(response);
+  if (!response.ok || !body.questions) throw new Error(body.error || "Could not make a quiz.");
+  return body.questions;
 }
 
 export async function createNote(_uid: string, input: NoteInput) {

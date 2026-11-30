@@ -6,6 +6,7 @@ type ProfileRow = {
   email: string;
   name: string;
   role: AccountRole;
+  karma?: number;
 };
 
 let ready: Promise<"table" | "storage"> | null = null;
@@ -138,7 +139,7 @@ async function saveRow(row: ProfileRow) {
           await rest<ProfileRow[]>(`profiles?email=eq.${encodeURIComponent(row.email)}`, {
             method: "PATCH",
             headers: { Prefer: "return=representation" },
-            body: JSON.stringify({ id: row.id, name: row.name, role: row.role }),
+            body: JSON.stringify({ id: row.id, name: row.name, role: row.role, karma: row.karma ?? 0 }),
           })
         )[0]
       : (
@@ -164,6 +165,7 @@ function personFromRow(row: ProfileRow): DirectoryPerson {
     email: row.email,
     name: row.name,
     role: row.role,
+    karma: typeof row.karma === "number" ? row.karma : 0,
     signedIn: !row.id.startsWith("email:"),
   };
 }
@@ -176,6 +178,7 @@ export async function syncAccount(account: VerifiedAccount): Promise<DirectoryPe
     email: account.email,
     name: account.name,
     role,
+    karma: existing?.karma ?? 0,
   });
   return personFromRow(saved);
 }
@@ -184,7 +187,7 @@ export async function listPeople(): Promise<DirectoryPerson[]> {
   const mode = await ensureStore();
   const rows =
     mode === "table"
-      ? await rest<ProfileRow[]>("profiles?select=id,email,name,role&order=email.asc")
+      ? await rest<ProfileRow[]>("profiles?select=id,email,name,role,karma&order=email.asc")
       : await readStoredRows();
   return rows.map(personFromRow).sort((a, b) => a.email.localeCompare(b.email));
 }
@@ -206,6 +209,36 @@ export async function setModeratorAccess(email: string, role: "student" | "moder
     email: normalized,
     name: existing?.name || normalized.split("@")[0] || "Student",
     role,
+    karma: existing?.karma ?? 0,
   });
   return personFromRow(saved);
+}
+
+export async function adjustKarma(userId: string, delta: number) {
+  if (!userId || !delta) return;
+  const mode = await ensureStore();
+  if (mode === "table") {
+    const rows = await rest<ProfileRow[]>(`profiles?id=eq.${encodeURIComponent(userId)}&select=id,karma&limit=1`);
+    const current = rows[0];
+    if (!current) return;
+    await rest(`profiles?id=eq.${encodeURIComponent(userId)}`, {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ karma: (current.karma ?? 0) + delta }),
+    });
+    return;
+  }
+  const rows = await readStoredRows();
+  const current = rows.find((item) => item.id === userId);
+  if (!current) return;
+  current.karma = (current.karma ?? 0) + delta;
+  await writeStoredRows(rows);
+}
+
+export async function listKarmaLeaders() {
+  const people = await listPeople();
+  return people
+    .filter((person) => person.signedIn)
+    .sort((a, b) => b.karma - a.karma || a.name.localeCompare(b.name))
+    .slice(0, 10);
 }

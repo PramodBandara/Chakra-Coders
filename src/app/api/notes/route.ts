@@ -1,11 +1,13 @@
+import { enrichStoredNote } from "@/lib/enrich-note";
 import { accountFromRequest, jsonError } from "@/lib/note-access";
-import { createStoredNote, listStoredNotes } from "@/lib/note-store";
+import { clientNote, createStoredNote, listStoredNotes, readStoredNote } from "@/lib/note-store";
 
 export async function GET(request: Request) {
   try {
     const view = new URL(request.url).searchParams.get("view");
     if (view === "library") {
-      const notes = await listStoredNotes("library");
+      const viewer = await accountFromRequest(request, false);
+      const notes = await listStoredNotes("library", viewer?.account.uid);
       return Response.json({ notes });
     }
     const viewer = await accountFromRequest(request, true);
@@ -31,7 +33,10 @@ export async function POST(request: Request) {
   try {
     const viewer = await accountFromRequest(request, true);
     if (!viewer) return Response.json({ error: "Sign in again to continue." }, { status: 401 });
-    const note = await createStoredNote(viewer.account, await request.formData());
+    const created = await createStoredNote(viewer.account, await request.formData());
+    await enrichStoredNote(created.id);
+    const stored = await readStoredNote(created.id);
+    const note = stored ? clientNote(stored) : created;
     return Response.json({ id: note.id, note });
   } catch (error) {
     return jsonError(error);

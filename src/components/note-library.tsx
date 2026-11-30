@@ -6,12 +6,11 @@ import { SetupPanel } from "@/components/setup-panel";
 import { useAuth } from "@/components/auth-provider";
 import { SUBJECTS } from "@/lib/constants";
 import { formatFirebaseError } from "@/lib/errors";
-import { listApprovedNotes } from "@/lib/notes";
-import type { Note } from "@/lib/types";
+import { listApprovedNotes, type LibraryNote } from "@/lib/notes";
 
 export function NoteLibrary() {
-  const { configured } = useAuth();
-  const [notes, setNotes] = useState<Note[]>([]);
+  const { configured, user } = useAuth();
+  const [notes, setNotes] = useState<LibraryNote[]>([]);
   const [subject, setSubject] = useState("all");
   const [tag, setTag] = useState("");
   const [loading, setLoading] = useState(configured);
@@ -33,14 +32,18 @@ export function NoteLibrary() {
     return () => {
       cancelled = true;
     };
-  }, [configured]);
+  }, [configured, user]);
 
   const visible = useMemo(() => {
     const needle = tag.trim().toLowerCase();
     return notes.filter((note) => {
       if (subject !== "all" && note.subject !== subject) return false;
       if (!needle) return true;
-      return note.tags.some((item) => item.includes(needle));
+      const haystack = [note.subject, note.lessonName, note.description, note.summary, note.searchText, ...note.tags]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(needle);
     });
   }, [notes, subject, tag]);
 
@@ -61,11 +64,11 @@ export function NoteLibrary() {
           </select>
         </label>
         <label className="flex-1 text-sm">
-          <span className="label">Tag</span>
+          <span className="label">Search</span>
           <input
             className="field"
             value={tag}
-            placeholder="mechanics, organic…"
+            placeholder="Tags or words from the notes"
             onChange={(event) => setTag(event.target.value)}
           />
         </label>
@@ -74,7 +77,7 @@ export function NoteLibrary() {
       <p className="mt-4 text-sm text-muted">
         {loading ? "Loading approved notes…" : `${visible.length} approved ${visible.length === 1 ? "note" : "notes"}`}
         {" · "}
-        Sorted by fair score
+        Sorted by rating
       </p>
 
       {error ? <p className="mt-4 rounded-2xl bg-clay/10 px-4 py-3 text-sm text-clay">{error}</p> : null}

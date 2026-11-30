@@ -156,7 +156,19 @@ export function AdminQueue() {
             ) : null}
           </div>
           <p className="mt-3 text-sm leading-6 text-ink/80">{note.description}</p>
+          {note.summary ? <p className="mt-2 text-sm leading-6 text-muted">{note.summary}</p> : null}
           {note.tags.length > 0 ? <p className="mt-2 text-xs text-muted">{note.tags.join(" · ")}</p> : null}
+          {(note.aiFlags ?? []).length > 0 ? (
+            <div className="mt-3 rounded-md bg-gold/15 px-3 py-2 text-sm text-ink">
+              <p className="font-medium">Flagged for a closer look</p>
+              <ul className="mt-1 list-disc pl-4">
+                {(note.aiFlags ?? []).map((flag) => (
+                  <li key={`${flag.kind}-${flag.reason}`}>{flag.reason}</li>
+                ))}
+              </ul>
+              <p className="mt-1 text-xs text-muted">A suggestion only. You still accept or decline.</p>
+            </div>
+          ) : null}
 
           <div className="mt-4 flex flex-wrap gap-2">
             <button

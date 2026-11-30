@@ -7,7 +7,7 @@ import { SignInButton } from "@/components/sign-in-button";
 import { SetupPanel } from "@/components/setup-panel";
 import { SUBJECTS } from "@/lib/constants";
 import { formatFirebaseError } from "@/lib/errors";
-import { createNote, noteTitle, resubmitNote } from "@/lib/notes";
+import { createNote, noteTitle, resubmitNote, suggestNoteFields } from "@/lib/notes";
 import type { Note } from "@/lib/types";
 
 export function UploadForm({ existing }: { existing?: Note }) {
@@ -19,6 +19,8 @@ export function UploadForm({ existing }: { existing?: Note }) {
   const [tags, setTags] = useState(existing?.tags.join(", ") ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [pending, setPending] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggested, setSuggested] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!configured) return <SetupPanel />;
@@ -107,10 +109,58 @@ export function UploadForm({ existing }: { existing?: Note }) {
             type="file"
             accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"
             required={!existing}
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            onChange={(event) => {
+              const next = event.target.files?.[0] ?? null;
+              setFile(next);
+              setSuggested(false);
+              if (!next) return;
+              setSuggesting(true);
+              setError(null);
+              void suggestNoteFields(next)
+                .then((suggestion) => {
+                  if (suggestion.subject) setSubject(suggestion.subject);
+                  if (suggestion.lessonName) setLessonName(suggestion.lessonName);
+                  if (suggestion.description) setDescription(suggestion.description);
+                  if (suggestion.tags) setTags(suggestion.tags);
+                  setSuggested(true);
+                })
+                .catch((suggestError: unknown) => setError(formatFirebaseError(suggestError)))
+                .finally(() => setSuggesting(false));
+            }}
           />
-          <span className="mt-2 block text-xs text-muted">PDF, JPEG, or PNG. 10 MB maximum. Five new uploads per day.</span>
+          <span className="mt-2 block text-xs leading-5 text-muted">
+            PDF, JPEG, or PNG. 10 MB maximum. Five new uploads per day. The file is sent to Google&apos;s Gemini to
+            suggest these fields and, after you submit, to draft a summary and a review flag. Nothing else is sent.
+          </span>
         </label>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            className="btn btn-quiet"
+            type="button"
+            disabled={!file || suggesting || pending}
+            onClick={() => {
+              if (!file) return;
+              setSuggesting(true);
+              setError(null);
+              void suggestNoteFields(file)
+                .then((suggestion) => {
+                  if (suggestion.subject) setSubject(suggestion.subject);
+                  if (suggestion.lessonName) setLessonName(suggestion.lessonName);
+                  if (suggestion.description) setDescription(suggestion.description);
+                  if (suggestion.tags) setTags(suggestion.tags);
+                  setSuggested(true);
+                })
+                .catch((suggestError: unknown) => setError(formatFirebaseError(suggestError)))
+                .finally(() => setSuggesting(false));
+            }}
+          >
+            {suggesting ? "Reading the file…" : "Suggest with Gemini"}
+          </button>
+          {suggested ? (
+            <p className="text-sm text-muted">Suggested from the file. Edit anything before you submit.</p>
+          ) : null}
+        </div>
       </div>
 
       {error ? <p className="mt-4 text-sm text-clay">{error}</p> : null}

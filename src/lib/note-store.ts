@@ -1,8 +1,8 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { MAX_UPLOADS_PER_DAY, PRIOR_SCORE } from "@/lib/constants";
+import { MAX_UPLOADS_PER_DAY, PRIOR_SCORE, RATING_PRIOR_VOTES } from "@/lib/constants";
 import { listPeople } from "@/lib/directory";
 import type { VerifiedAccount } from "@/lib/firebase-token";
-import type { Note, NoteFileType, NoteStatus } from "@/lib/types";
+import type { AiFlag, Note, NoteFileType, NoteStatus, QuizQuestion } from "@/lib/types";
 import {
   contentTypeFor,
   noteFileType,
@@ -25,13 +25,23 @@ type StoredNote = {
   avgRating: number;
   ratingCount: number;
   score: number;
+  approvalRewarded?: boolean;
   declineReason: string | null;
+  summary?: string | null;
+  searchText?: string | null;
+  aiFlags?: AiFlag[];
+  quiz?: QuizQuestion[] | null;
   createdAt: string;
   updatedAt: string;
 };
 
+const USAGE = "ai-usage.json";
+
+type AiUsage = Record<string, { day: string; suggests: number; quizzes: number }>;
+
 const BUCKET = "note-files";
 const INDEX = "notes.json";
+const RATINGS = "ratings.json";
 
 let ready: Promise<void> | null = null;
 let writeChain: Promise<void> = Promise.resolve();
@@ -75,23 +85,57 @@ async function ensureBucket() {
   await ready;
 }
 
-async function readNotes() {
+async function readJsonFile<T>(name: string, fallback: T): Promise<T> {
   await ensureBucket();
-  const response = await storageFetch(`object/${BUCKET}/${INDEX}`);
-  if (response.status === 400 || response.status === 404) return [] as StoredNote[];
+  const response = await storageFetch(`object/${BUCKET}/${name}`);
+  if (response.status === 400 || response.status === 404) return fallback;
   if (!response.ok) throw new Error("Could not read notes.");
-  const notes = (await response.json()) as StoredNote[];
-  return Array.isArray(notes) ? notes : [];
+  return (await response.json()) as T;
+}
+
+async function writeJsonFile(name: string, data: unknown) {
+  await ensureBucket();
+  const response = await storageFetch(`object/${BUCKET}/${name}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-upsert": "true" },
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) throw new Error("Could not save the note.");
+}
+
+function normalizeNote(note: StoredNote): StoredNote {
+  return {
+    ...note,
+    summary: note.summary ?? null,
+    searchText: note.searchText ?? null,
+    aiFlags: Array.isArray(note.aiFlags) ? note.aiFlags : [],
+    quiz: Array.isArray(note.quiz) ? note.quiz : null,
+  };
+}
+
+async function readNotes() {
+  const notes = await readJsonFile<StoredNote[]>(INDEX, []);
+  return Array.isArray(notes) ? notes.map(normalizeNote) : [];
 }
 
 async function writeNotes(notes: StoredNote[]) {
-  await ensureBucket();
-  const response = await storageFetch(`object/${BUCKET}/${INDEX}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-upsert": "true" },
-    body: JSON.stringify(notes),
-  });
-  if (!response.ok) throw new Error("Could not save the note.");
+  await writeJsonFile(INDEX, notes);
+}
+
+type RatingRow = { noteId: string; userId: string; score: number };
+
+async function readRatings() {
+  const ratings = await readJsonFile<RatingRow[]>(RATINGS, []);
+  return Array.isArray(ratings) ? ratings : [];
+}
+
+async function writeRatings(ratings: RatingRow[]) {
+  await writeJsonFile(RATINGS, ratings);
+}
+
+function weightedScore(average: number, count: number) {
+  const votes = RATING_PRIOR_VOTES;
+  return (count / (count + votes)) * average + (votes / (count + votes)) * PRIOR_SCORE;
 }
 
 function locked<T>(task: () => Promise<T>) {
@@ -137,6 +181,9 @@ export function clientNote(note: StoredNote): Note {
     description: note.description,
     lessonName: note.lessonName,
     tags: note.tags,
+    summary: note.summary ?? null,
+    searchText: note.searchText ?? null,
+    aiFlags: note.aiFlags ?? [],
     status: note.status,
     fileUrl: note.status === "approved" ? `/api/notes/${note.id}/file` : fileAccessUrl(note.id),
     fileType: note.fileType,
@@ -163,19 +210,24 @@ export async function listStoredNotes(view: "library" | "mine" | "pending", uid?
     return note.status === "pending";
   });
   visible.sort((a, b) => {
-    if (view === "library") return b.score - a.score || b.createdAt.localeCompare(a.createdAt);
+    if (view === "library") {
+      const rank = (note: StoredNote) => (note.ratingCount > 0 ? note.score : PRIOR_SCORE);
+      return rank(b) - rank(a) || b.createdAt.localeCompare(a.createdAt);
+    }
     if (view === "pending") return a.createdAt.localeCompare(b.createdAt);
     return b.createdAt.localeCompare(a.createdAt);
   });
   const selected = visible.slice(0, view === "library" ? 60 : 50);
-  if (view !== "pending") return selected.map(clientNote);
-  const people = await listPeople().catch(() => []);
+  const ratings = uid ? await readRatings() : [];
+  const people = view === "pending" ? await listPeople().catch(() => []) : [];
   return selected.map((note) => {
     const person = people.find((item) => item.id === note.uploaderId);
     return {
       ...clientNote(note),
-      uploaderName: person?.name || "Student",
-      uploaderEmail: person?.email || "",
+      myRating: ratings.find((rating) => rating.noteId === note.id && rating.userId === uid)?.score ?? null,
+      ...(view === "pending"
+        ? { uploaderName: person?.name || "Student", uploaderEmail: person?.email || "" }
+        : {}),
     };
   });
 }
@@ -239,6 +291,10 @@ export async function createStoredNote(account: VerifiedAccount, input: FormData
       ratingCount: 0,
       score: PRIOR_SCORE,
       declineReason: null,
+      summary: null,
+      searchText: null,
+      aiFlags: [],
+      quiz: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -278,6 +334,10 @@ export async function resubmitStoredNote(account: VerifiedAccount, noteId: strin
     note.tags = parseTags(String(input.get("tags") ?? ""));
     note.status = "pending";
     note.declineReason = null;
+    note.summary = null;
+    note.searchText = null;
+    note.aiFlags = [];
+    note.quiz = null;
     note.updatedAt = new Date().toISOString();
     await writeNotes(notes);
     return clientNote(note);
@@ -302,6 +362,90 @@ export async function moderateStoredNote(noteId: string, decision: "approved" | 
     note.updatedAt = new Date().toISOString();
     await writeNotes(notes);
     return clientNote(note);
+  });
+}
+
+export async function myRatingFor(noteId: string, userId: string | undefined) {
+  if (!userId) return null;
+  const ratings = await readRatings();
+  return ratings.find((rating) => rating.noteId === noteId && rating.userId === userId)?.score ?? null;
+}
+
+export async function rateStoredNote(userId: string, noteId: string, score: number) {
+  if (!Number.isInteger(score) || score < 0 || score > 10) {
+    throw new Error("Choose a whole number from 0 to 10.");
+  }
+  return locked(async () => {
+    const notes = await readNotes();
+    const note = notes.find((item) => item.id === noteId);
+    if (!note || note.status !== "approved") throw new Error("Only approved notes can be rated.");
+    const ratings = await readRatings();
+    const existing = ratings.find((rating) => rating.noteId === noteId && rating.userId === userId);
+    if (existing) existing.score = score;
+    else ratings.push({ noteId, userId, score });
+    const mine = ratings.filter((rating) => rating.noteId === noteId);
+    const average = mine.reduce((total, rating) => total + rating.score, 0) / mine.length;
+    note.avgRating = Math.round(average * 10) / 10;
+    note.ratingCount = mine.length;
+    note.score = weightedScore(note.avgRating, note.ratingCount);
+    note.updatedAt = new Date().toISOString();
+    await writeRatings(ratings);
+    await writeNotes(notes);
+    return { note: clientNote(note), myRating: score };
+  });
+}
+
+export async function readNoteBytes(note: StoredNote) {
+  const response = await storageFetch(`object/${BUCKET}/${note.filePath}`);
+  if (!response.ok) throw new Error("The file is not available.");
+  return { bytes: new Uint8Array(await response.arrayBuffer()), mime: contentTypeFor(note.fileType) };
+}
+
+export async function patchNoteAi(
+  noteId: string,
+  patch: { summary: string | null; searchText: string | null; aiFlags: AiFlag[] },
+) {
+  await locked(async () => {
+    const notes = await readNotes();
+    const note = notes.find((item) => item.id === noteId);
+    if (!note) return;
+    note.summary = patch.summary;
+    note.searchText = patch.searchText;
+    note.aiFlags = patch.aiFlags;
+    note.updatedAt = new Date().toISOString();
+    await writeNotes(notes);
+  });
+}
+
+export async function readStoredQuiz(noteId: string) {
+  const note = await readStoredNote(noteId);
+  return note?.quiz ?? null;
+}
+
+export async function saveNoteQuiz(noteId: string, quiz: QuizQuestion[]) {
+  await locked(async () => {
+    const notes = await readNotes();
+    const note = notes.find((item) => item.id === noteId);
+    if (!note) throw new Error("This note is not in the library.");
+    note.quiz = quiz;
+    note.updatedAt = new Date().toISOString();
+    await writeNotes(notes);
+  });
+}
+
+export async function consumeAiUse(uid: string, kind: "suggests" | "quizzes", limit: number) {
+  await locked(async () => {
+    const usage = await readJsonFile<AiUsage>(USAGE, {});
+    const day = new Date().toISOString().slice(0, 10);
+    const current = usage[uid]?.day === day ? usage[uid] : { day, suggests: 0, quizzes: 0 };
+    if (current[kind] >= limit) {
+      const error = new Error(`You can use this ${limit} times per day.`) as Error & { status?: number };
+      error.status = 429;
+      throw error;
+    }
+    current[kind] += 1;
+    usage[uid] = current;
+    await writeJsonFile(USAGE, usage);
   });
 }
 

@@ -48,6 +48,30 @@
   --app-action-hover: #d4d4d4;
 }
 
+.children-papers-dark {
+  display: none;
+}
+
+[data-theme="dark"] .children-papers-light {
+  display: none;
+}
+
+[data-theme="dark"] .children-papers-dark {
+  display: block;
+}
+
+[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
 @layer components {
   .btn {
     @apply inline-flex h-8 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;

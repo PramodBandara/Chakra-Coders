@@ -14,7 +14,7 @@ export default function HomePage() {
         <p className="text-sm font-medium tracking-[0.16em] text-pine uppercase"></p>
         <h1
           aria-label="Notes worth keeping"
-          className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[clamp(3rem,5.2vw,5rem)] leading-[0.88] tracking-[-0.065em] text-black sm:gap-x-2"
+          className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[clamp(3rem,5.2vw,5rem)] leading-[0.88] tracking-[-0.065em] text-ink sm:gap-x-2"
         >
           <span className="font-serif font-semibold">Notes </span>
           <AnimatedBook
@@ -47,7 +47,15 @@ export default function HomePage() {
             width={336}
             height={159}
             unoptimized
-            className="h-auto w-56 justify-self-end sm:w-64 lg:w-72"
+            className="children-papers-light h-auto w-56 justify-self-end sm:w-64 lg:w-72"
+          />
+          <Image
+            src="/children_with_papers_dark.png"
+            alt=""
+            width={336}
+            height={159}
+            unoptimized
+            className="children-papers-dark h-auto w-56 justify-self-end sm:w-64 lg:w-72"
           />
         </div>
       </section>

@@ -13,6 +13,7 @@ export function NoteLibrary() {
   const [notes, setNotes] = useState<LibraryNote[]>([]);
   const [subject, setSubject] = useState("all");
   const [tag, setTag] = useState("");
+  const [sort, setSort] = useState<"rating" | "date">("rating");
   const [loading, setLoading] = useState(configured);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,16 +37,25 @@ export function NoteLibrary() {
 
   const visible = useMemo(() => {
     const needle = tag.trim().toLowerCase();
-    return notes.filter((note) => {
-      if (subject !== "all" && note.subject !== subject) return false;
-      if (!needle) return true;
-      const haystack = [note.subject, note.lessonName, note.description, note.summary, note.searchText, ...note.tags]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(needle);
-    });
-  }, [notes, subject, tag]);
+    return notes
+      .filter((note) => {
+        if (subject !== "all" && note.subject !== subject) return false;
+        if (!needle) return true;
+        const haystack = [note.subject, note.lessonName, note.description, note.summary, note.searchText, ...note.tags]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(needle);
+      })
+      .sort((a, b) => {
+        if (sort === "date") {
+          if (!a.createdAt) return b.createdAt ? 1 : 0;
+          if (!b.createdAt) return -1;
+          return b.createdAt.getTime() - a.createdAt.getTime();
+        }
+        return b.score - a.score || (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0);
+      });
+  }, [notes, sort, subject, tag]);
 
   if (!configured) return <SetupPanel />;
 
@@ -72,12 +82,19 @@ export function NoteLibrary() {
             onChange={(event) => setTag(event.target.value)}
           />
         </label>
+        <label className="flex-1 text-sm">
+          <span className="label">Sort by</span>
+          <select className="field" value={sort} onChange={(event) => setSort(event.target.value === "date" ? "date" : "rating")}>
+            <option value="rating">Highest rated</option>
+            <option value="date">Newest first</option>
+          </select>
+        </label>
       </div>
 
       <p className="mt-4 text-sm text-muted">
         {loading ? "Loading approved notes…" : `${visible.length} approved ${visible.length === 1 ? "note" : "notes"}`}
         {" · "}
-        Sorted by rating
+        Sorted by {sort === "rating" ? "rating" : "date"}
       </p>
 
       {error ? <p className="mt-4 rounded-2xl bg-clay/10 px-4 py-3 text-sm text-clay">{error}</p> : null}

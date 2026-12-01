@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect } from "react";
-import { Eclipse } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Moon, Sun, UserRound } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { SignInButton } from "@/components/sign-in-button";
 import { isStaffRole } from "@/lib/constants";
+import { formatFirebaseError } from "@/lib/errors";
+import type { User } from "firebase/auth";
 
 type NavIconName = "library" | "upload" | "dashboard" | "review";
 
@@ -75,6 +78,93 @@ function roleLabel(role: string) {
   return "Student";
 }
 
+function ProfileMenu({
+  user,
+  role,
+  signOut,
+  wide,
+}: {
+  user: User;
+  role: string;
+  signOut: () => Promise<void>;
+  wide: boolean;
+}) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  const name = user.displayName?.trim() || user.email || "Profile";
+
+  useEffect(() => {
+    function closeOnOutsideClick(event: PointerEvent) {
+      const menu = menuRef.current;
+      if (menu && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    }
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && menuRef.current) menuRef.current.open = false;
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  return (
+    <details ref={menuRef} className="relative">
+      <summary
+        aria-label={`Open ${name}'s profile menu`}
+        title={name}
+        className="grid size-9 cursor-pointer list-none place-items-center overflow-hidden rounded-full border border-line bg-card text-ink hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
+      >
+        {user.photoURL && !imageFailed ? (
+          <Image
+            src={user.photoURL}
+            alt=""
+            width={36}
+            height={36}
+            unoptimized
+            className="h-full w-full object-cover"
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <UserRound aria-hidden="true" className="size-5" />
+        )}
+      </summary>
+      <div
+        className={`absolute z-50 w-64 rounded-lg border border-line bg-card p-3 shadow-lg ${
+          wide ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2"
+        }`}
+      >
+        <div className="mb-3 border-b border-line px-2 pb-3">
+          <p className="truncate text-sm font-medium text-ink">{user.displayName || roleLabel(role)}</p>
+          {user.email ? <p className="truncate text-xs text-muted">{user.email}</p> : null}
+          <p className="mt-1 text-xs text-muted">{roleLabel(role)}</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-quiet w-full justify-start"
+          disabled={pending}
+          onClick={() => {
+            setPending(true);
+            setError(null);
+            void signOut()
+              .catch((signOutError: unknown) => setError(formatFirebaseError(signOutError)))
+              .finally(() => setPending(false));
+          }}
+        >
+          <NavIcon name="sign-out" />
+          {pending ? "Signing out…" : "Sign out"}
+        </button>
+        {error ? <p role="alert" className="mt-2 text-sm text-clay">{error}</p> : null}
+      </div>
+    </details>
+  );
+}
+
 function ThemeToggle() {
   useLayoutEffect(() => {
     const theme = window.localStorage.getItem("theme");
@@ -93,12 +183,13 @@ function ThemeToggle() {
   return (
     <button
       type="button"
-      className="btn btn-quiet h-8 w-8 px-0 transition duration-200 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
+      className="btn btn-quiet h-8 w-8 p-2 transition duration-200 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
       aria-label="Toggle light and dark mode"
       title="Toggle light and dark mode"
       onClick={toggleTheme}
     >
-      <Eclipse aria-hidden="true" className="size-4" />
+      <Moon aria-hidden="true" className="theme-icon-moon size-4" />
+      <Sun aria-hidden="true" className="theme-icon-sun size-4" />
     </button>
   );
 }
@@ -113,21 +204,14 @@ export function SiteHeader() {
     return true;
   });
 
-  function account(wide: boolean) {
+  function account(wide: boolean, showProfile = true) {
     if (!configured) return <span className="text-xs text-muted">Sign-in not configured</span>;
     if (loading) return <span className={`text-xs text-muted ${wide ? "hidden lg:inline" : ""}`}>Checking session…</span>;
-    if (signedIn) {
+    if (user) {
       return (
         <div className={`flex items-center gap-2 ${wide ? "w-full" : ""}`}>
           <span className={`${wide ? "hidden lg:inline" : "hidden sm:inline"} text-xs text-muted`}>{roleLabel(role)}</span>
-          <button
-            type="button"
-            className={`btn btn-quiet ${wide ? "w-full justify-center lg:w-auto lg:justify-start" : ""}`}
-            onClick={() => void signOut()}
-          >
-            <NavIcon name="sign-out" />
-            <span className={wide ? "hidden lg:inline" : ""}>Sign out</span>
-          </button>
+          {showProfile ? <ProfileMenu key={user.uid} user={user} role={role} signOut={signOut} wide={wide} /> : null}
         </div>
       );
     }
@@ -161,12 +245,14 @@ export function SiteHeader() {
         </nav>
         <div className="border-t border-line p-3">
           <div className="hidden items-center gap-2 lg:flex">
-            {account(true)}
+            {account(true, false)}
+            {user ? <ProfileMenu key={user.uid} user={user} role={role} signOut={signOut} wide /> : null}
             <ThemeToggle />
           </div>
           <div className="lg:hidden">
-            {account(true)}
-            <div className="mt-2">
+            {account(true, false)}
+            <div className="mt-2 flex items-center justify-end gap-2">
+              {user ? <ProfileMenu key={user.uid} user={user} role={role} signOut={signOut} wide /> : null}
               <ThemeToggle />
             </div>
           </div>

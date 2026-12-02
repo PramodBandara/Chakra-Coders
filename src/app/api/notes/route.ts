@@ -23,6 +23,13 @@ export async function GET(request: Request) {
       const notes = await listStoredNotes("pending");
       return Response.json({ notes });
     }
+    if (view === "all") {
+      if (viewer.person.role !== "admin") {
+        return Response.json({ error: "Only admins can see every note." }, { status: 403 });
+      }
+      const notes = await listStoredNotes("all");
+      return Response.json({ notes });
+    }
     return Response.json({ error: "Unknown note list." }, { status: 400 });
   } catch (error) {
     return jsonError(error);

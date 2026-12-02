@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RatingBadge } from "@/components/rating-badge";
 import { noteTitle } from "@/lib/notes";
 import type { Note } from "@/lib/types";
 
@@ -23,17 +24,25 @@ export function NoteCard({ note }: { note: Note }) {
           ))}
         </ul>
       ) : null}
-      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-        <p className="text-xs text-muted">
-          {note.createdAt
-            ? note.createdAt.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
-            : "Undated"}
-        </p>
-        {note.fileUrl ? (
-          <a className="text-sm font-medium text-pine hover:text-pine-dark" href={note.fileUrl} target="_blank" rel="noreferrer">
-            Open file
-          </a>
-        ) : null}
+      <div className="mt-auto pt-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <RatingBadge average={note.avgRating} count={note.ratingCount} />
+          <p className="text-xs text-muted">
+            {note.ratingCount > 0
+              ? `${note.ratingCount} ${note.ratingCount === 1 ? "rating" : "ratings"}`
+              : "No ratings yet"}
+          </p>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <p className="text-xs text-muted">
+            {note.createdAt
+              ? note.createdAt.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
+              : "Undated"}
+          </p>
+          <Link href={`/notes/${note.id}`} className="text-sm font-medium text-pine hover:text-pine-dark">
+            Open note
+          </Link>
+        </div>
       </div>
     </article>
   );

@@ -36,6 +36,17 @@ type StoredNote = {
 };
 
 const USAGE = "ai-usage.json";
+const REPORTS = "reports.json";
+
+type StoredReport = {
+  id: string;
+  noteId: string;
+  userId: string;
+  reason: string;
+  detail: string;
+  createdAt: string;
+  status: "open" | "dismissed";
+};
 
 type AiUsage = Record<string, { day: string; suggests: number; quizzes: number }>;
 
@@ -202,9 +213,10 @@ function startOfToday() {
   return start;
 }
 
-export async function listStoredNotes(view: "library" | "mine" | "pending", uid?: string) {
+export async function listStoredNotes(view: "library" | "mine" | "pending" | "all", uid?: string) {
   const notes = await readNotes();
   const visible = notes.filter((note) => {
+    if (view === "all") return true;
     if (view === "library") return note.status === "approved";
     if (view === "mine") return note.uploaderId === uid;
     return note.status === "pending";
@@ -217,15 +229,15 @@ export async function listStoredNotes(view: "library" | "mine" | "pending", uid?
     if (view === "pending") return a.createdAt.localeCompare(b.createdAt);
     return b.createdAt.localeCompare(a.createdAt);
   });
-  const selected = visible.slice(0, view === "library" ? 60 : 50);
+  const selected = visible.slice(0, view === "library" ? 60 : view === "all" ? 200 : 50);
   const ratings = uid ? await readRatings() : [];
-  const people = view === "pending" ? await listPeople().catch(() => []) : [];
+  const people = view === "pending" || view === "all" ? await listPeople().catch(() => []) : [];
   return selected.map((note) => {
     const person = people.find((item) => item.id === note.uploaderId);
     return {
       ...clientNote(note),
       myRating: ratings.find((rating) => rating.noteId === note.id && rating.userId === uid)?.score ?? null,
-      ...(view === "pending"
+      ...(view === "pending" || view === "all"
         ? { uploaderName: person?.name || "Student", uploaderEmail: person?.email || "" }
         : {}),
     };
@@ -362,6 +374,101 @@ export async function moderateStoredNote(noteId: string, decision: "approved" | 
     note.updatedAt = new Date().toISOString();
     await writeNotes(notes);
     return clientNote(note);
+  });
+}
+
+async function deleteStoredFile(filePath: string) {
+  const response = await storageFetch(`object/${BUCKET}/${filePath}`, { method: "DELETE" });
+  if (response.ok || response.status === 404) return;
+  throw new Error("Could not delete the file.");
+}
+
+export async function deleteStoredNote(noteId: string) {
+  return locked(async () => {
+    const notes = await readNotes();
+    const note = notes.find((item) => item.id === noteId);
+    if (!note) throw new Error("This note is no longer available.");
+    await deleteStoredFile(note.filePath);
+    await writeNotes(notes.filter((item) => item.id !== noteId));
+    const ratings = await readRatings();
+    await writeRatings(ratings.filter((rating) => rating.noteId !== noteId));
+    const reports = await readReports();
+    await writeReports(reports.filter((report) => report.noteId !== noteId));
+  });
+}
+
+async function readReports() {
+  const reports = await readJsonFile<StoredReport[]>(REPORTS, []);
+  return Array.isArray(reports) ? reports : [];
+}
+
+async function writeReports(reports: StoredReport[]) {
+  await writeJsonFile(REPORTS, reports);
+}
+
+export async function viewerReportedNote(noteId: string, userId: string | undefined) {
+  if (!userId) return false;
+  const reports = await readReports();
+  return reports.some((report) => report.noteId === noteId && report.userId === userId && report.status === "open");
+}
+
+export async function reportStoredNote(userId: string, noteId: string, reason: string, detail: string) {
+  return locked(async () => {
+    const notes = await readNotes();
+    const note = notes.find((item) => item.id === noteId);
+    if (!note || note.status !== "approved") throw new Error("Only approved notes can be reported.");
+    if (note.uploaderId === userId) throw new Error("You cannot report your own note.");
+    const reports = await readReports();
+    const existing = reports.find((report) => report.noteId === noteId && report.userId === userId && report.status === "open");
+    if (existing) {
+      existing.reason = reason;
+      existing.detail = detail;
+      existing.createdAt = new Date().toISOString();
+    } else {
+      reports.push({
+        id: randomUUID(),
+        noteId,
+        userId,
+        reason,
+        detail,
+        createdAt: new Date().toISOString(),
+        status: "open",
+      });
+    }
+    await writeReports(reports);
+  });
+}
+
+export async function listOpenReports() {
+  const reports = (await readReports()).filter((report) => report.status === "open");
+  reports.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const notes = await readNotes();
+  const people = await listPeople().catch(() => []);
+  return reports.slice(0, 100).map((report) => {
+    const note = notes.find((item) => item.id === report.noteId);
+    const person = people.find((item) => item.id === report.userId);
+    return {
+      id: report.id,
+      noteId: report.noteId,
+      reason: report.reason,
+      detail: report.detail,
+      createdAt: report.createdAt,
+      reporterName: person?.name || "Student",
+      reporterEmail: person?.email || "",
+      noteTitle: note ? note.lessonName || `${note.subject} notes` : "Note removed",
+      subject: note?.subject ?? "",
+      status: note?.status ?? null,
+    };
+  });
+}
+
+export async function dismissStoredReport(reportId: string) {
+  return locked(async () => {
+    const reports = await readReports();
+    const report = reports.find((item) => item.id === reportId && item.status === "open");
+    if (!report) throw new Error("This report is no longer open.");
+    report.status = "dismissed";
+    await writeReports(reports);
   });
 }
 

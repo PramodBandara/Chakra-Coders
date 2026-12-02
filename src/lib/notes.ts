@@ -55,6 +55,23 @@ export async function listMyNotes(_uid: string) {
   return (body.notes ?? []).map(revive);
 }
 
+export async function listAllNotes() {
+  const response = await fetch("/api/notes?view=all", { headers: await authHeader(true), cache: "no-store" });
+  const body = await readJson<{ notes?: Array<DatedNote & { uploaderName?: string; uploaderEmail?: string }> }>(response);
+  if (!response.ok) throw new Error(body.error || "Could not load notes.");
+  return (body.notes ?? []).map((note) => ({
+    ...revive(note),
+    uploaderName: note.uploaderName || "Student",
+    uploaderEmail: note.uploaderEmail || "",
+  }));
+}
+
+export async function deleteNote(noteId: string) {
+  const response = await fetch(`/api/notes/${noteId}`, { method: "DELETE", headers: await authHeader(true) });
+  const body = await readJson<Record<string, never>>(response);
+  if (!response.ok) throw new Error(body.error || "Could not delete the note.");
+}
+
 export async function listPendingNotes() {
   const response = await fetch("/api/notes?view=pending", { headers: await authHeader(true), cache: "no-store" });
   const body = await readJson<{ notes?: Array<DatedNote & { uploaderName?: string; uploaderEmail?: string }> }>(response);
@@ -68,10 +85,54 @@ export async function listPendingNotes() {
 
 export async function getNote(noteId: string) {
   const response = await fetch(`/api/notes/${noteId}`, { headers: await authHeader(false), cache: "no-store" });
-  const body = await readJson<{ note?: DatedNote; myRating?: number | null }>(response);
+  const body = await readJson<{ note?: DatedNote; myRating?: number | null; reported?: boolean }>(response);
   if (response.status === 404) return null;
   if (!response.ok || !body.note) throw new Error(body.error || "Could not open this note.");
-  return { note: revive(body.note), myRating: typeof body.myRating === "number" ? body.myRating : null };
+  return {
+    note: revive(body.note),
+    myRating: typeof body.myRating === "number" ? body.myRating : null,
+    reported: Boolean(body.reported),
+  };
+}
+
+export type NoteReport = {
+  id: string;
+  noteId: string;
+  reason: string;
+  detail: string;
+  createdAt: string;
+  reporterName: string;
+  reporterEmail: string;
+  noteTitle: string;
+  subject: string;
+  status: string | null;
+};
+
+export async function reportNote(noteId: string, reason: string, detail: string) {
+  const response = await fetch(`/api/notes/${noteId}/report`, {
+    method: "POST",
+    headers: { ...(await authHeader(true)), "Content-Type": "application/json" },
+    body: JSON.stringify({ reason, detail }),
+  });
+  const body = await readJson<Record<string, never>>(response);
+  if (!response.ok) throw new Error(body.error || "Could not send the report.");
+}
+
+export async function listReports() {
+  const response = await fetch("/api/reports", { headers: await authHeader(true), cache: "no-store" });
+  const body = await readJson<{ reports?: NoteReport[] }>(response);
+  if (!response.ok) throw new Error(body.error || "Could not load reports.");
+  return body.reports ?? [];
+}
+
+export async function dismissReport(reportId: string) {
+  const response = await fetch("/api/reports", {
+    method: "PATCH",
+    headers: { ...(await authHeader(true)), "Content-Type": "application/json" },
+    body: JSON.stringify({ id: reportId }),
+  });
+  const body = await readJson<Record<string, never>>(response);
+  if (!response.ok) throw new Error(body.error || "Could not close the report.");
 }
 
 export async function rateNote(noteId: string, score: number) {

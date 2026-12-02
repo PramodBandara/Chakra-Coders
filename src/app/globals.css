@@ -48,8 +48,17 @@
   --app-action-hover: #d4d4d4;
 }
 
+.brand-dark,
 .children-papers-dark {
-  display: none;
+  display: none !important;
+}
+
+[data-theme="dark"] .brand-light {
+  display: none !important;
+}
+
+[data-theme="dark"] .brand-dark {
+  display: block !important;
 }
 
 [data-theme="dark"] .children-papers-light {

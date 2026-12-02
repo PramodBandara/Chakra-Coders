@@ -6,7 +6,7 @@ import { SetupPanel } from "@/components/setup-panel";
 import { useAuth } from "@/components/auth-provider";
 import { DECLINE_REASONS, isStaffRole } from "@/lib/constants";
 import { formatFirebaseError } from "@/lib/errors";
-import { listPendingNotes, moderateNote, noteTitle, type PendingNote } from "@/lib/notes";
+import { deleteNote, listPendingNotes, moderateNote, noteTitle, type PendingNote } from "@/lib/notes";
 
 type QueueItem = PendingNote;
 
@@ -187,6 +187,33 @@ export function AdminQueue() {
             >
               Decline
             </button>
+            {role === "admin" ? (
+              <button
+                type="button"
+                className="btn btn-quiet"
+                disabled={busyId === note.id}
+                onClick={() => {
+                  if (!window.confirm(`Delete “${noteTitle(note)}”? This cannot be undone.`)) return;
+                  setBusyId(note.id);
+                  void deleteNote(note.id)
+                    .then(() => {
+                      setResult((current) => ({
+                        items: (current?.items ?? []).filter((item) => item.id !== note.id),
+                        error: null,
+                      }));
+                    })
+                    .catch((deleteError: unknown) => {
+                      setResult((current) => ({
+                        items: current?.items ?? [],
+                        error: formatFirebaseError(deleteError),
+                      }));
+                    })
+                    .finally(() => setBusyId(null));
+                }}
+              >
+                Delete
+              </button>
+            ) : null}
           </div>
         </article>
       ))}

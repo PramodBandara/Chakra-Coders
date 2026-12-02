@@ -57,6 +57,14 @@ export const DECLINE_REASONS = [
   "Not a study note",
 ] as const;
 
+export const REPORT_REASONS = [
+  "Wrong subject",
+  "Inappropriate content",
+  "Not a study note",
+  "Copyright concern",
+  "Other",
+] as const;
+
 export function isStaffRole(role: string | null | undefined): role is "admin" | "moderator" {
   return role === "admin" || role === "moderator";
 }

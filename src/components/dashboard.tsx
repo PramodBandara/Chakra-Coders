@@ -8,13 +8,14 @@ import { StatusBadge } from "@/components/status-badge";
 import { UploadForm } from "@/components/upload-form";
 import { useAuth } from "@/components/auth-provider";
 import { formatFirebaseError } from "@/lib/errors";
-import { listMyNotes, noteTitle } from "@/lib/notes";
+import { deleteNote, listMyNotes, noteTitle } from "@/lib/notes";
 import type { Note } from "@/lib/types";
 
 export function Dashboard() {
   const { configured, loading, user, profile, role, error: authError, refreshAccess } = useAuth();
   const [result, setResult] = useState<{ uid: string; notes: Note[]; error: string | null } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -72,7 +73,7 @@ export function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-serif text-3xl">Your uploads</h2>
-          <p className="mt-1 text-sm text-muted">Declined notes can be edited and sent back to review.</p>
+          <p className="mt-1 text-sm text-muted">You can delete a note you uploaded. Declined notes can also be edited and sent back to review.</p>
         </div>
         <Link href="/upload" className="btn btn-primary">
           New upload
@@ -106,15 +107,43 @@ export function Dashboard() {
             {note.status === "declined" && note.declineReason ? (
               <p className="mt-3 text-sm text-clay">Declined: {note.declineReason}</p>
             ) : null}
-            {note.status === "declined" ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {note.status === "declined" ? (
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={() => setEditingId((current) => (current === note.id ? null : note.id))}
+                >
+                  {editingId === note.id ? "Close editor" : "Edit and resubmit"}
+                </button>
+              ) : null}
               <button
                 type="button"
-                className="btn btn-quiet mt-4"
-                onClick={() => setEditingId((current) => (current === note.id ? null : note.id))}
+                className="btn btn-danger"
+                disabled={deletingId === note.id}
+                onClick={() => {
+                  if (!window.confirm(`Delete “${noteTitle(note)}”? This cannot be undone.`)) return;
+                  setDeletingId(note.id);
+                  void deleteNote(note.id)
+                    .then(() => {
+                      setResult((current) =>
+                        current
+                          ? { ...current, notes: current.notes.filter((item) => item.id !== note.id), error: null }
+                          : current,
+                      );
+                      setEditingId((current) => (current === note.id ? null : current));
+                    })
+                    .catch((deleteError: unknown) => {
+                      setResult((current) =>
+                        current ? { ...current, error: formatFirebaseError(deleteError) } : current,
+                      );
+                    })
+                    .finally(() => setDeletingId(null));
+                }}
               >
-                {editingId === note.id ? "Close editor" : "Edit and resubmit"}
+                {deletingId === note.id ? "Deleting…" : "Delete"}
               </button>
-            ) : null}
+            </div>
           </article>
         ))}
       </div>

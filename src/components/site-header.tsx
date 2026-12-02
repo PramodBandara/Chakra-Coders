@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Moon, Sun, UserRound } from "lucide-react";
+import { LearnoraMark } from "@/components/learnora-mark";
 import { useAuth } from "@/components/auth-provider";
 import { SignInButton } from "@/components/sign-in-button";
 import { isStaffRole } from "@/lib/constants";
@@ -221,9 +222,9 @@ export function SiteHeader() {
   return (
     <>
       <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-sidebar md:flex md:w-[4.75rem] lg:w-60">
-        <Link href="/" className="flex items-center gap-2 px-3 py-4 text-ink lg:px-4">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-action text-xs font-semibold text-action-foreground">Ln</span>
-          <span className="hidden text-sm font-semibold lg:inline">Learnora</span>
+        <Link href="/" className="flex items-center px-3 py-4 lg:px-4" aria-label="Learnora">
+          <LearnoraMark variant="mark" className="h-9 lg:hidden" />
+          <LearnoraMark variant="lockup" className="hidden h-11 lg:inline-grid" />
         </Link>
         <nav className="flex flex-1 flex-col gap-1 px-2" aria-label="Primary">
           {visible.map((link) => {
@@ -260,9 +261,8 @@ export function SiteHeader() {
       </aside>
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 backdrop-blur md:hidden">
-        <Link href="/" className="flex items-center gap-2 text-ink">
-          <span className="grid h-7 w-7 place-items-center rounded-md bg-action text-xs font-semibold text-action-foreground">Ln</span>
-          <span className="text-sm font-semibold">Learnora</span>
+        <Link href="/" className="flex items-center" aria-label="Learnora">
+          <LearnoraMark variant="lockup" className="h-8" />
         </Link>
         <div className="flex items-center gap-2">
           {account(false)}

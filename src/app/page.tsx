@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { AnimatedBook } from "@/components/animated-book";
+import { LearningQuote } from "@/components/learning-quote";
+import { LearnoraMark } from "@/components/learnora-mark";
 import { NoteLibrary } from "@/components/note-library";
 
 export const metadata: Metadata = {
@@ -11,7 +13,7 @@ export default function HomePage() {
   return (
     <div>
       <section className="border-b border-line pb-8 sm:pb-10">
-        <p className="text-sm font-medium tracking-[0.16em] text-pine uppercase"></p>
+        <LearnoraMark variant="lockup" animate className="h-16 sm:h-20" />
         <h1
           aria-label="Notes worth keeping"
           className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[clamp(3rem,5.2vw,5rem)] leading-[0.88] tracking-[-0.065em] text-ink sm:gap-x-2"
@@ -37,10 +39,7 @@ export default function HomePage() {
           <span className="font-sans font-bold">keeping</span>
         </h1>
         <div className="mt-7 grid items-end gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-10">
-          <p className="max-w-2xl text-base leading-7 text-muted">
-            Guests can read approved notes. Students sign in with Google to upload. An admin or moderator checks each
-            file before it joins the library.
-          </p>
+          <LearningQuote />
           <Image
             src="/children_with_papers.svg"
             alt=""

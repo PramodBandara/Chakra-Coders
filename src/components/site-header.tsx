@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Moon, Sun, UserRound } from "lucide-react";
 import { LearnoraMark } from "@/components/learnora-mark";
@@ -197,13 +197,29 @@ function ThemeToggle() {
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { configured, loading, user, role, signOut } = useAuth();
+  const router = useRouter();
+  const { configured, loading, user, role, signOut, signInWithGoogle } = useAuth();
+  const [pendingMobileHref, setPendingMobileHref] = useState<string | null>(null);
+  const [mobileAuthError, setMobileAuthError] = useState<string | null>(null);
   const signedIn = Boolean(user);
   const visible = links.filter((link) => {
     if (link.staff) return isStaffRole(role);
     if (link.signedIn) return signedIn;
     return true;
   });
+  const mobileVisible =
+    !signedIn && !loading
+      ? links.filter((link) => link.href === "/" || link.href === "/upload" || link.href === "/dashboard")
+      : visible;
+
+  function signInAndNavigate(href: string) {
+    setPendingMobileHref(href);
+    setMobileAuthError(null);
+    void signInWithGoogle()
+      .then(() => router.push(href))
+      .catch((signInError: unknown) => setMobileAuthError(formatFirebaseError(signInError)))
+      .finally(() => setPendingMobileHref(null));
+  }
 
   function account(wide: boolean, showProfile = true) {
     if (!configured) return <span className="text-xs text-muted">Sign-in not configured</span>;
@@ -272,17 +288,36 @@ export function SiteHeader() {
 
       <nav
         className="fixed inset-x-0 bottom-0 z-20 grid border-t border-line bg-paper md:hidden"
-        style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${mobileVisible.length}, minmax(0, 1fr))` }}
         aria-label="Primary"
       >
-        {visible.map((link) => {
+        {mobileVisible.map((link) => {
           const active = pathname === link.href;
+          const guestAction = !signedIn && !loading && link.href !== "/";
+          const className = `flex flex-col items-center gap-1 px-2 py-2 text-[11px] ${active ? "font-medium text-ink" : "text-muted"}`;
+          if (guestAction) {
+            return (
+              <button
+                key={link.href}
+                type="button"
+                aria-label={`Sign in to open ${link.label.toLowerCase()}`}
+                className={className}
+                disabled={pendingMobileHref !== null}
+                onClick={() => signInAndNavigate(link.href)}
+              >
+                <span className={`grid h-6 w-6 place-items-center rounded ${active ? "bg-active" : ""}`}>
+                  <NavIcon name={link.icon} />
+                </span>
+                {pendingMobileHref === link.href ? "Opening…" : link.label}
+              </button>
+            );
+          }
           return (
             <Link
               key={link.href}
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center gap-1 px-2 py-2 text-[11px] ${active ? "font-medium text-ink" : "text-muted"}`}
+              className={className}
             >
               <span className={`grid h-6 w-6 place-items-center rounded ${active ? "bg-active" : ""}`}>
                 <NavIcon name={link.icon} />
@@ -292,6 +327,11 @@ export function SiteHeader() {
           );
         })}
       </nav>
+      {mobileAuthError ? (
+        <p role="alert" className="fixed inset-x-4 bottom-16 z-30 rounded-md bg-card px-3 py-2 text-sm text-clay shadow-md md:hidden">
+          {mobileAuthError}
+        </p>
+      ) : null}
     </>
   );
 }

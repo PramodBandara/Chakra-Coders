@@ -10,6 +10,9 @@ import { SUBJECTS } from "@/lib/constants";
 import { formatFirebaseError } from "@/lib/errors";
 import { listApprovedNotes, type LibraryNote } from "@/lib/notes";
 
+const INITIAL_VISIBLE_NOTES = 6;
+const LOAD_MORE_NOTES = 18;
+
 export function NoteLibrary() {
   const { configured, user } = useAuth();
   const { locale, t } = useLanguage();
@@ -17,6 +20,7 @@ export function NoteLibrary() {
   const [subject, setSubject] = useState("all");
   const [tag, setTag] = useState("");
   const [sort, setSort] = useState<"rating" | "date">("rating");
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_NOTES);
   const [loading, setLoading] = useState(configured);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,7 +71,14 @@ export function NoteLibrary() {
       <div className="flex flex-col gap-3 sm:flex-row">
         <label className="flex-1 text-sm">
           <span className="label">{t.subject}</span>
-          <select className="field" value={subject} onChange={(event) => setSubject(event.target.value)}>
+          <select
+            className="field"
+            value={subject}
+            onChange={(event) => {
+              setSubject(event.target.value);
+              setVisibleCount(INITIAL_VISIBLE_NOTES);
+            }}
+          >
             <option value="all">{t.allSubjects}</option>
             {SUBJECTS.map((item) => (
               <option key={item} value={item}>
@@ -82,12 +93,22 @@ export function NoteLibrary() {
             className="field"
             value={tag}
             placeholder={t.searchPlaceholder}
-            onChange={(event) => setTag(event.target.value)}
+            onChange={(event) => {
+              setTag(event.target.value);
+              setVisibleCount(INITIAL_VISIBLE_NOTES);
+            }}
           />
         </label>
         <label className="flex-1 text-sm">
           <span className="label">{t.sortBy}</span>
-          <select className="field" value={sort} onChange={(event) => setSort(event.target.value === "date" ? "date" : "rating")}>
+          <select
+            className="field"
+            value={sort}
+            onChange={(event) => {
+              setSort(event.target.value === "date" ? "date" : "rating");
+              setVisibleCount(INITIAL_VISIBLE_NOTES);
+            }}
+          >
             <option value="rating">{t.highestRated}</option>
             <option value="date">{t.newestFirst}</option>
           </select>
@@ -110,10 +131,22 @@ export function NoteLibrary() {
       ) : null}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((note) => (
+        {visible.slice(0, visibleCount).map((note) => (
           <NoteCard key={note.id} note={note} />
         ))}
       </div>
+
+      {visibleCount < visible.length ? (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setVisibleCount((count) => count + LOAD_MORE_NOTES)}
+          >
+            Load more notes
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

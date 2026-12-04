@@ -5,6 +5,7 @@ import { LanguageSwitch } from "@/components/language-switch";
 import { LearningQuote } from "@/components/learning-quote";
 import { LearnoraMark } from "@/components/learnora-mark";
 import { NoteLibrary } from "@/components/note-library";
+import { FaqSection } from "@/components/faq-section";
 
 export const metadata: Metadata = {
   title: "Library",
@@ -40,6 +41,7 @@ export default function HomePage() {
       <div className="mt-8">
         <NoteLibrary />
       </div>
+      <FaqSection />
     </div>
   );
 }

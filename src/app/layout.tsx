@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Source_Serif_4 } from "next/font/google";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -51,7 +52,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={<div className="h-14 border-b border-line bg-paper md:h-dvh md:w-[4.75rem] md:border-r lg:w-60" />}>
               <SiteHeader />
             </Suspense>
-            <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10 lg:px-10 lg:py-10">{children}</main>
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10 lg:px-10 lg:py-10">{children}</main>
+              <SiteFooter />
+            </div>
           </div>
         </AuthProvider>
       </body>

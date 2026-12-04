@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Moon, Sun, UserRound } from "lucide-react";
 import { LearnoraMark } from "@/components/learnora-mark";
 import { useAuth } from "@/components/auth-provider";
+import { useLanguage } from "@/components/language-provider";
 import { SignInButton } from "@/components/sign-in-button";
 import { isStaffRole } from "@/lib/constants";
 import { formatFirebaseError } from "@/lib/errors";
@@ -14,11 +15,11 @@ import type { User } from "firebase/auth";
 
 type NavIconName = "library" | "upload" | "dashboard" | "review";
 
-const links: { href: string; label: string; icon: NavIconName; signedIn?: boolean; staff?: boolean }[] = [
-  { href: "/", label: "Library", icon: "library" },
-  { href: "/upload", label: "Upload", icon: "upload", signedIn: true },
-  { href: "/dashboard", label: "Dashboard", icon: "dashboard", signedIn: true },
-  { href: "/admin", label: "Review", icon: "review", staff: true },
+const links: { href: string; label: "library" | "upload" | "dashboard" | "review"; icon: NavIconName; signedIn?: boolean; staff?: boolean }[] = [
+  { href: "/", label: "library", icon: "library" },
+  { href: "/upload", label: "upload", icon: "upload", signedIn: true },
+  { href: "/dashboard", label: "dashboard", icon: "dashboard", signedIn: true },
+  { href: "/admin", label: "review", icon: "review", staff: true },
 ];
 
 function NavIcon({ name }: { name: NavIconName | "sign-out" }) {
@@ -73,10 +74,10 @@ function NavIcon({ name }: { name: NavIconName | "sign-out" }) {
   );
 }
 
-function roleLabel(role: string) {
-  if (role === "admin") return "Admin";
-  if (role === "moderator") return "Moderator";
-  return "Student";
+function roleLabel(role: string, t: { admin: string; moderator: string; student: string }) {
+  if (role === "admin") return t.admin;
+  if (role === "moderator") return t.moderator;
+  return t.student;
 }
 
 function ProfileMenu({
@@ -90,6 +91,7 @@ function ProfileMenu({
   signOut: () => Promise<void>;
   wide: boolean;
 }) {
+  const { t } = useLanguage();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
@@ -141,9 +143,9 @@ function ProfileMenu({
         }`}
       >
         <div className="mb-3 border-b border-line px-2 pb-3">
-          <p className="truncate text-sm font-medium text-ink">{user.displayName || roleLabel(role)}</p>
+          <p className="truncate text-sm font-medium text-ink">{user.displayName || roleLabel(role, t)}</p>
           {user.email ? <p className="truncate text-xs text-muted">{user.email}</p> : null}
-          <p className="mt-1 text-xs text-muted">{roleLabel(role)}</p>
+          <p className="mt-1 text-xs text-muted">{roleLabel(role, t)}</p>
         </div>
         <button
           type="button"
@@ -158,7 +160,7 @@ function ProfileMenu({
           }}
         >
           <NavIcon name="sign-out" />
-          {pending ? "Signing out…" : "Sign out"}
+          {pending ? t.signingOut : t.signOut}
         </button>
         {error ? <p role="alert" className="mt-2 text-sm text-clay">{error}</p> : null}
       </div>
@@ -198,6 +200,7 @@ function ThemeToggle() {
 export function SiteHeader() {
   const pathname = usePathname();
   const { configured, loading, user, role, signOut } = useAuth();
+  const { t } = useLanguage();
   const signedIn = Boolean(user);
   const visible = links.filter((link) => {
     if (link.staff) return isStaffRole(role);
@@ -206,17 +209,17 @@ export function SiteHeader() {
   });
 
   function account(wide: boolean, showProfile = true) {
-    if (!configured) return <span className="text-xs text-muted">Sign-in not configured</span>;
-    if (loading) return <span className={`text-xs text-muted ${wide ? "hidden lg:inline" : ""}`}>Checking session…</span>;
+    if (!configured) return <span className="text-xs text-muted">{t.signInNotConfigured}</span>;
+    if (loading) return <span className={`text-xs text-muted ${wide ? "hidden lg:inline" : ""}`}>{t.checkingSession}</span>;
     if (user) {
       return (
         <div className={`flex items-center gap-2 ${wide ? "w-full" : ""}`}>
-          <span className={`${wide ? "hidden lg:inline" : "hidden sm:inline"} text-xs text-muted`}>{roleLabel(role)}</span>
+          <span className={`${wide ? "hidden lg:inline" : "hidden sm:inline"} text-xs text-muted`}>{roleLabel(role, t)}</span>
           {showProfile ? <ProfileMenu key={user.uid} user={user} role={role} signOut={signOut} wide={wide} /> : null}
         </div>
       );
     }
-    return <SignInButton className={`btn btn-primary ${wide ? "w-full" : ""}`} label="Sign in" />;
+    return <SignInButton className={`btn btn-primary ${wide ? "w-full" : ""}`} label={t.signIn} />;
   }
 
   return (
@@ -239,7 +242,7 @@ export function SiteHeader() {
                 }`}
               >
                 <NavIcon name={link.icon} />
-                <span className="hidden lg:inline">{link.label}</span>
+                <span className="hidden lg:inline">{t[link.label]}</span>
               </Link>
             );
           })}
@@ -287,7 +290,7 @@ export function SiteHeader() {
               <span className={`grid h-6 w-6 place-items-center rounded ${active ? "bg-active" : ""}`}>
                 <NavIcon name={link.icon} />
               </span>
-              {link.label}
+              {t[link.label]}
             </Link>
           );
         })}

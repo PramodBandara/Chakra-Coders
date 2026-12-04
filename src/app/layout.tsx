@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Source_Serif_4 } from "next/font/google";
+import { Noto_Sans_Sinhala, Noto_Sans_Tamil, Source_Serif_4 } from "next/font/google";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
+import { LanguageProvider } from "@/components/language-provider";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -21,6 +22,18 @@ const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
 });
 
+const notoSinhala = Noto_Sans_Sinhala({
+  variable: "--font-sinhala",
+  subsets: ["sinhala"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const notoTamil = Noto_Sans_Tamil({
+  variable: "--font-tamil",
+  subsets: ["tamil"],
+  weight: ["400", "500", "600", "700"],
+});
+
 export const metadata: Metadata = {
   title: {
     default: "AL Notes",
@@ -35,17 +48,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} ${notoSinhala.variable} ${notoTamil.variable} h-full antialiased`}
     >
       <head>
         <script
           id="theme-init"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var theme=localStorage.getItem("theme");if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme}catch(e){}})()`,
+            __html: `(function(){try{var theme=localStorage.getItem("theme");if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme;var language=localStorage.getItem("language");if(language==="si"||language==="ta"||language==="en")document.documentElement.lang=language}catch(e){}})()`,
           }}
         />
       </head>
       <body className="min-h-dvh bg-paper">
+        <LanguageProvider>
         <AuthProvider>
           <div className="flex min-h-dvh flex-col md:flex-row">
             <Suspense fallback={<div className="h-14 border-b border-line bg-paper md:h-dvh md:w-[4.75rem] md:border-r lg:w-60" />}>
@@ -54,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10 lg:px-10 lg:py-10">{children}</main>
           </div>
         </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

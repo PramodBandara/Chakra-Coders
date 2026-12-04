@@ -170,15 +170,51 @@ export async function suggestNoteFields(file: File) {
   };
 }
 
-export async function startQuiz(noteId: string, fresh = false) {
+export async function streamQuiz(noteId: string, onQuestion: (question: QuizQuestion) => void, signal?: AbortSignal) {
   const response = await fetch(`/api/notes/${noteId}/quiz`, {
     method: "POST",
     headers: { ...(await authHeader(true)), "Content-Type": "application/json" },
-    body: JSON.stringify({ fresh }),
+    body: JSON.stringify({ fresh: true }),
+    signal,
   });
-  const body = await readJson<{ questions?: QuizQuestion[] }>(response);
-  if (!response.ok || !body.questions) throw new Error(body.error || "Could not make a quiz.");
-  return body.questions;
+  const type = response.headers.get("content-type") ?? "";
+  if (!type.includes("text/event-stream")) {
+    const body = await readJson<{ questions?: QuizQuestion[] }>(response);
+    if (!response.ok || !body.questions) throw new Error(body.error || "Could not make a quiz.");
+    body.questions.forEach(onQuestion);
+    return;
+  }
+  if (!response.body) throw new Error("Could not make a quiz.");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = "";
+  let failure = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    pending += decoder.decode(value, { stream: true });
+    while (true) {
+      const split = pending.indexOf("\n\n");
+      if (split === -1) break;
+      const raw = pending.slice(0, split);
+      pending = pending.slice(split + 2);
+      const data = raw
+        .split("\n")
+        .filter((line) => line.startsWith("data:"))
+        .map((line) => line.slice(5).trim())
+        .join("\n");
+      if (!data) continue;
+      let event: { type?: string; question?: QuizQuestion; message?: string };
+      try {
+        event = JSON.parse(data) as { type?: string; question?: QuizQuestion; message?: string };
+      } catch {
+        continue;
+      }
+      if (event.type === "question" && event.question) onQuestion(event.question);
+      if (event.type === "error" && event.message) failure = event.message;
+    }
+  }
+  if (failure) throw new Error(failure);
 }
 
 export async function createNote(_uid: string, input: NoteInput) {

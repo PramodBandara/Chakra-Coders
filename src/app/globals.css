@@ -48,6 +48,47 @@
   --app-action-hover: #d4d4d4;
 }
 
+.brand-dark,
+.book-dark {
+  display: none !important;
+}
+
+[data-theme="dark"] .brand-light,
+[data-theme="dark"] .book-light {
+  display: none !important;
+}
+
+[data-theme="dark"] .book-dark {
+  display: block !important;
+}
+
+
+[data-theme="dark"] .brand-dark {
+  display: block !important;
+}
+
+[data-theme="dark"] .btn-warn {
+  background-color: #3a2c16;
+  color: #f3c98a;
+  --tw-ring-color: #a67a32;
+}
+
+[data-theme="dark"] .btn-warn:hover {
+  background-color: #4a381c;
+}
+
+[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
 @layer components {
   .btn {
     @apply inline-flex h-8 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
@@ -64,6 +105,9 @@
   .btn-danger {
     @apply bg-clay text-white hover:bg-[#d64545];
   }
+  .btn-warn {
+    @apply bg-[#fff6e8] text-[#9a5b12] ring-1 ring-[#e2b15a] hover:bg-[#ffefd6];
+  }
   .field {
     @apply w-full rounded-md border border-line bg-card px-3 py-2 text-sm text-ink outline-none placeholder:text-muted/80 focus:border-pine focus:ring-2 focus:ring-pine/20;
   }
@@ -76,4 +120,33 @@ body {
   background: var(--app-paper);
   color: var(--app-ink);
   font-family: var(--font-sans), sans-serif;
+}
+
+html[lang="si"] body {
+  font-family: var(--font-sinhala), var(--font-sans), sans-serif;
+}
+
+html[lang="ta"] body {
+  font-family: var(--font-tamil), var(--font-sans), sans-serif;
+}
+
+@keyframes quiz-question-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.quiz-question-in {
+  animation: quiz-question-in 0.45s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-question-in {
+    animation: none;
+  }
 }

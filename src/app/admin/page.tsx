@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { AdminNotes } from "@/components/admin-notes";
 import { AdminQueue } from "@/components/admin-queue";
 import { ModeratorAccess } from "@/components/moderator-access";
+import { ReportedNotes } from "@/components/reported-notes";
 
 export const metadata: Metadata = {
   title: "Review",
@@ -17,6 +19,8 @@ export default function AdminPage() {
       <div className="mt-8 grid gap-8">
         <ModeratorAccess />
         <AdminQueue />
+        <ReportedNotes />
+        <AdminNotes />
       </div>
     </div>
   );

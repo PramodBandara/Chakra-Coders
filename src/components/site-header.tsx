@@ -1,20 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useLayoutEffect } from "react";
-import { Eclipse } from "lucide-react";
+import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Moon, Sun, UserRound } from "lucide-react";
+import { LearnoraMark } from "@/components/learnora-mark";
 import { useAuth } from "@/components/auth-provider";
+import { useLanguage } from "@/components/language-provider";
 import { SignInButton } from "@/components/sign-in-button";
 import { isStaffRole } from "@/lib/constants";
+import { formatFirebaseError } from "@/lib/errors";
+import type { User } from "firebase/auth";
 
 type NavIconName = "library" | "upload" | "dashboard" | "review";
 
-const links: { href: string; label: string; icon: NavIconName; signedIn?: boolean; staff?: boolean }[] = [
-  { href: "/", label: "Library", icon: "library" },
-  { href: "/upload", label: "Upload", icon: "upload", signedIn: true },
-  { href: "/dashboard", label: "Dashboard", icon: "dashboard", signedIn: true },
-  { href: "/admin", label: "Review", icon: "review", staff: true },
+const links: { href: string; label: "library" | "upload" | "dashboard" | "review"; icon: NavIconName; signedIn?: boolean; staff?: boolean }[] = [
+  { href: "/", label: "library", icon: "library" },
+  { href: "/upload", label: "upload", icon: "upload", signedIn: true },
+  { href: "/dashboard", label: "dashboard", icon: "dashboard", signedIn: true },
+  { href: "/admin", label: "review", icon: "review", staff: true },
 ];
 
 function NavIcon({ name }: { name: NavIconName | "sign-out" }) {
@@ -69,10 +74,98 @@ function NavIcon({ name }: { name: NavIconName | "sign-out" }) {
   );
 }
 
-function roleLabel(role: string) {
-  if (role === "admin") return "Admin";
-  if (role === "moderator") return "Moderator";
-  return "Student";
+function roleLabel(role: string, t: { admin: string; moderator: string; student: string }) {
+  if (role === "admin") return t.admin;
+  if (role === "moderator") return t.moderator;
+  return t.student;
+}
+
+function ProfileMenu({
+  user,
+  role,
+  signOut,
+  wide,
+}: {
+  user: User;
+  role: string;
+  signOut: () => Promise<void>;
+  wide: boolean;
+}) {
+  const { t } = useLanguage();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  const name = user.displayName?.trim() || user.email || "Profile";
+
+  useEffect(() => {
+    function closeOnOutsideClick(event: PointerEvent) {
+      const menu = menuRef.current;
+      if (menu && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    }
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && menuRef.current) menuRef.current.open = false;
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  return (
+    <details ref={menuRef} className="relative">
+      <summary
+        aria-label={`Open ${name}'s profile menu`}
+        title={name}
+        className="grid size-9 cursor-pointer list-none place-items-center overflow-hidden rounded-full border border-line bg-card text-ink hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
+      >
+        {user.photoURL && !imageFailed ? (
+          <Image
+            src={user.photoURL}
+            alt=""
+            width={36}
+            height={36}
+            unoptimized
+            className="h-full w-full object-cover"
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <UserRound aria-hidden="true" className="size-5" />
+        )}
+      </summary>
+      <div
+        className={`absolute z-50 w-64 rounded-lg border border-line bg-card p-3 shadow-lg ${
+          wide ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2"
+        }`}
+      >
+        <div className="mb-3 border-b border-line px-2 pb-3">
+          <p className="truncate text-sm font-medium text-ink">{user.displayName || roleLabel(role, t)}</p>
+          {user.email ? <p className="truncate text-xs text-muted">{user.email}</p> : null}
+          <p className="mt-1 text-xs text-muted">{roleLabel(role, t)}</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-quiet w-full justify-start"
+          disabled={pending}
+          onClick={() => {
+            setPending(true);
+            setError(null);
+            void signOut()
+              .catch((signOutError: unknown) => setError(formatFirebaseError(signOutError)))
+              .finally(() => setPending(false));
+          }}
+        >
+          <NavIcon name="sign-out" />
+          {pending ? t.signingOut : t.signOut}
+        </button>
+        {error ? <p role="alert" className="mt-2 text-sm text-clay">{error}</p> : null}
+      </div>
+    </details>
+  );
 }
 
 function ThemeToggle() {
@@ -93,53 +186,64 @@ function ThemeToggle() {
   return (
     <button
       type="button"
-      className="btn btn-quiet h-8 w-8 px-0 transition duration-200 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
+      className="btn btn-quiet h-8 w-8 p-2 transition duration-200 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
       aria-label="Toggle light and dark mode"
       title="Toggle light and dark mode"
       onClick={toggleTheme}
     >
-      <Eclipse aria-hidden="true" className="size-4" />
+      <Moon aria-hidden="true" className="theme-icon-moon size-4" />
+      <Sun aria-hidden="true" className="theme-icon-sun size-4" />
     </button>
   );
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { configured, loading, user, role, signOut } = useAuth();
+  const router = useRouter();
+  const { configured, loading, user, role, signOut, signInWithGoogle } = useAuth();
+  const { t } = useLanguage();
+  const [pendingMobileHref, setPendingMobileHref] = useState<string | null>(null);
+  const [mobileAuthError, setMobileAuthError] = useState<string | null>(null);
   const signedIn = Boolean(user);
   const visible = links.filter((link) => {
     if (link.staff) return isStaffRole(role);
     if (link.signedIn) return signedIn;
     return true;
   });
+  const mobileVisible =
+    !signedIn && !loading
+      ? links.filter((link) => link.href === "/" || link.href === "/upload" || link.href === "/dashboard")
+      : visible;
 
-  function account(wide: boolean) {
-    if (!configured) return <span className="text-xs text-muted">Sign-in not configured</span>;
-    if (loading) return <span className={`text-xs text-muted ${wide ? "hidden lg:inline" : ""}`}>Checking session…</span>;
-    if (signedIn) {
+  function signInAndNavigate(href: string) {
+    setPendingMobileHref(href);
+    setMobileAuthError(null);
+    void signInWithGoogle()
+      .then(() => router.push(href))
+      .catch((signInError: unknown) => setMobileAuthError(formatFirebaseError(signInError)))
+      .finally(() => setPendingMobileHref(null));
+  }
+
+  function account(wide: boolean, showProfile = true) {
+    if (!configured) return <span className="text-xs text-muted">{t.signInNotConfigured}</span>;
+    if (loading) return <span className={`text-xs text-muted ${wide ? "hidden lg:inline" : ""}`}>{t.checkingSession}</span>;
+    if (user) {
       return (
         <div className={`flex items-center gap-2 ${wide ? "w-full" : ""}`}>
-          <span className={`${wide ? "hidden lg:inline" : "hidden sm:inline"} text-xs text-muted`}>{roleLabel(role)}</span>
-          <button
-            type="button"
-            className={`btn btn-quiet ${wide ? "w-full justify-center lg:w-auto lg:justify-start" : ""}`}
-            onClick={() => void signOut()}
-          >
-            <NavIcon name="sign-out" />
-            <span className={wide ? "hidden lg:inline" : ""}>Sign out</span>
-          </button>
+          <span className={`${wide ? "hidden lg:inline" : "hidden sm:inline"} text-xs text-muted`}>{roleLabel(role, t)}</span>
+          {showProfile ? <ProfileMenu key={user.uid} user={user} role={role} signOut={signOut} wide={wide} /> : null}
         </div>
       );
     }
-    return <SignInButton className={`btn btn-primary ${wide ? "w-full" : ""}`} label="Sign in" />;
+    return <SignInButton className={`btn btn-primary ${wide ? "w-full" : ""}`} label={t.signIn} />;
   }
 
   return (
     <>
       <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-sidebar md:flex md:w-[4.75rem] lg:w-60">
-        <Link href="/" className="flex items-center gap-2 px-3 py-4 text-ink lg:px-4">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-action text-xs font-semibold text-action-foreground">Ln</span>
-          <span className="hidden text-sm font-semibold lg:inline">Learnora</span>
+        <Link href="/" className="flex items-center px-3 py-4 lg:px-4" aria-label="Learnora">
+          <LearnoraMark variant="mark" className="h-9 lg:hidden" />
+          <LearnoraMark variant="lockup" className="hidden h-11 lg:inline-grid" />
         </Link>
         <nav className="flex flex-1 flex-col gap-1 px-2" aria-label="Primary">
           {visible.map((link) => {
@@ -154,19 +258,21 @@ export function SiteHeader() {
                 }`}
               >
                 <NavIcon name={link.icon} />
-                <span className="hidden lg:inline">{link.label}</span>
+                <span className="hidden lg:inline">{t[link.label]}</span>
               </Link>
             );
           })}
         </nav>
         <div className="border-t border-line p-3">
           <div className="hidden items-center gap-2 lg:flex">
-            {account(true)}
+            {account(true, false)}
+            {user ? <ProfileMenu key={user.uid} user={user} role={role} signOut={signOut} wide /> : null}
             <ThemeToggle />
           </div>
           <div className="lg:hidden">
-            {account(true)}
-            <div className="mt-2">
+            {account(true, false)}
+            <div className="mt-2 flex items-center justify-end gap-2">
+              {user ? <ProfileMenu key={user.uid} user={user} role={role} signOut={signOut} wide /> : null}
               <ThemeToggle />
             </div>
           </div>
@@ -174,9 +280,8 @@ export function SiteHeader() {
       </aside>
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 backdrop-blur md:hidden">
-        <Link href="/" className="flex items-center gap-2 text-ink">
-          <span className="grid h-7 w-7 place-items-center rounded-md bg-action text-xs font-semibold text-action-foreground">Ln</span>
-          <span className="text-sm font-semibold">Learnora</span>
+        <Link href="/" className="flex items-center" aria-label="Learnora">
+          <LearnoraMark variant="lockup" className="h-8" />
         </Link>
         <div className="flex items-center gap-2">
           {account(false)}
@@ -186,26 +291,50 @@ export function SiteHeader() {
 
       <nav
         className="fixed inset-x-0 bottom-0 z-20 grid border-t border-line bg-paper md:hidden"
-        style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${mobileVisible.length}, minmax(0, 1fr))` }}
         aria-label="Primary"
       >
-        {visible.map((link) => {
+        {mobileVisible.map((link) => {
           const active = pathname === link.href;
+          const guestAction = !signedIn && !loading && link.href !== "/";
+          const className = `flex flex-col items-center gap-1 px-2 py-2 text-[11px] ${active ? "font-medium text-ink" : "text-muted"}`;
+          if (guestAction) {
+            return (
+              <button
+                key={link.href}
+                type="button"
+                aria-label={`Sign in to open ${link.label.toLowerCase()}`}
+                className={className}
+                disabled={pendingMobileHref !== null}
+                onClick={() => signInAndNavigate(link.href)}
+              >
+                <span className={`grid h-6 w-6 place-items-center rounded ${active ? "bg-active" : ""}`}>
+                  <NavIcon name={link.icon} />
+                </span>
+                {pendingMobileHref === link.href ? "Opening…" : t[link.label]}
+              </button>
+            );
+          }
           return (
             <Link
               key={link.href}
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center gap-1 px-2 py-2 text-[11px] ${active ? "font-medium text-ink" : "text-muted"}`}
+              className={className}
             >
               <span className={`grid h-6 w-6 place-items-center rounded ${active ? "bg-active" : ""}`}>
                 <NavIcon name={link.icon} />
               </span>
-              {link.label}
+              {t[link.label]}
             </Link>
           );
         })}
       </nav>
+      {mobileAuthError ? (
+        <p role="alert" className="fixed inset-x-4 bottom-16 z-30 rounded-md bg-card px-3 py-2 text-sm text-clay shadow-md md:hidden">
+          {mobileAuthError}
+        </p>
+      ) : null}
     </>
   );
 }

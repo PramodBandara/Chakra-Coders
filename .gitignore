@@ -40,3 +40,25 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated audit output
+audit-report.json
+
+# AI tooling
+.qodo/
+
+# firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# service account / credentials
+service-account*.json
+*-firebase-adminsdk-*.json
+firebase-service-account*.json
+
+# misc OS / tooling
+Thumbs.db
+.eslintcache
+*.local

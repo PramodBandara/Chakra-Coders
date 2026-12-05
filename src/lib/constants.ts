@@ -18,6 +18,8 @@ export const MAX_AI_SUGGESTS_PER_DAY = 12;
 
 export const MAX_AI_QUIZZES_PER_DAY = 15;
 
+export const MAX_AI_SUMMARIES_PER_DAY = 20;
+
 export const SUBJECTS = [
   "Combined Mathematics",
   "Physics",
@@ -55,6 +57,14 @@ export const DECLINE_REASONS = [
   "Copyright concern",
   "Incomplete",
   "Not a study note",
+] as const;
+
+export const REPORT_REASONS = [
+  "Wrong subject",
+  "Inappropriate content",
+  "Not a study note",
+  "Copyright concern",
+  "Other",
 ] as const;
 
 export function isStaffRole(role: string | null | undefined): role is "admin" | "moderator" {

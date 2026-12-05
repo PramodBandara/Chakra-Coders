@@ -6,6 +6,7 @@ import gsap from "gsap";
 
 type AnimatedBookProps = {
   src: string;
+  darkSrc?: string;
   width: number;
   height: number;
   className: string;
@@ -15,13 +16,14 @@ type AnimatedBookProps = {
 
 export function AnimatedBook({
   src,
+  darkSrc,
   width,
   height,
   className,
   rotation,
   duration,
 }: AnimatedBookProps) {
-  const imageRef = useRef<HTMLImageElement>(null);
+  const imageRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const image = imageRef.current;
@@ -43,14 +45,29 @@ export function AnimatedBook({
   }, [duration, rotation]);
 
   return (
-    <Image
+    <span
       ref={imageRef}
-      src={src}
-      alt=""
-      width={width}
-      height={height}
-      unoptimized
-      className={className}
-    />
+      className={`relative inline-block ${className}`}
+      style={{ aspectRatio: `${width} / ${height}` }}
+    >
+      <Image
+        src={src}
+        alt=""
+        width={width}
+        height={height}
+        unoptimized
+        className={`absolute inset-0 h-full w-full object-contain ${darkSrc ? "book-light" : ""}`}
+      />
+      {darkSrc ? (
+        <Image
+          src={darkSrc}
+          alt=""
+          width={width}
+          height={height}
+          unoptimized
+          className="book-dark absolute inset-0 h-full w-full object-contain"
+        />
+      ) : null}
+    </span>
   );
 }

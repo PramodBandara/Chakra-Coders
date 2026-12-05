@@ -35,6 +35,8 @@ function profileFromPerson(person: DirectoryPerson): UserProfile {
     role: person.role,
     karma: person.karma ?? 0,
     createdAt: null,
+    onboarding: person.onboarding ?? null,
+    onboardingCompleted: person.onboardingCompleted === true && Boolean(person.onboarding),
   };
 }
 
@@ -57,6 +59,8 @@ async function loadAccount(next: User): Promise<{ role: AccountRole; profile: Us
           role: "admin",
           karma: 0,
           createdAt: null,
+          onboarding: null,
+          onboardingCompleted: false,
         },
       };
     }

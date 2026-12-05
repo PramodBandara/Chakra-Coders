@@ -6,6 +6,8 @@ export type AppRole = "guest" | "student" | "moderator" | "admin";
 
 export type StaffRole = "moderator" | "admin";
 
+import type { OnboardingAnswers } from "@/lib/onboarding-validation";
+
 export type UserProfile = {
   id: string;
   name: string;
@@ -13,6 +15,8 @@ export type UserProfile = {
   role: Exclude<AppRole, "guest">;
   karma: number;
   createdAt: Date | null;
+  onboarding: OnboardingAnswers | null;
+  onboardingCompleted: boolean;
 };
 
 export type AiFlagKind = "blurry" | "wrong-subject" | "off-topic" | "inappropriate";

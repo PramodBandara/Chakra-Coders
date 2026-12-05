@@ -2,21 +2,27 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { NoteSummary } from "@/components/note-summary";
 import { PracticeQuiz } from "@/components/practice-quiz";
 import { RatingBadge } from "@/components/rating-badge";
 import { SetupPanel } from "@/components/setup-panel";
 import { StatusBadge } from "@/components/status-badge";
 import { useAuth } from "@/components/auth-provider";
-import { isStaffRole } from "@/lib/constants";
+import { isStaffRole, REPORT_REASONS } from "@/lib/constants";
 import { formatFirebaseError } from "@/lib/errors";
-import { getNote, noteTitle, rateNote } from "@/lib/notes";
+import { getNote, noteTitle, rateNote, reportNote } from "@/lib/notes";
 import type { Note } from "@/lib/types";
 
 export function NoteDetail({ id }: { id: string }) {
   const { configured, loading, user, role } = useAuth();
-  const [result, setResult] = useState<{ id: string; note: Note | null; myRating: number | null; error: string | null } | null>(null);
+  const [result, setResult] = useState<{ id: string; note: Note | null; myRating: number | null; reported: boolean; error: string | null } | null>(null);
   const [ratingError, setRatingError] = useState<string | null>(null);
   const [savingScore, setSavingScore] = useState<number | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState<string>(REPORT_REASONS[0]);
+  const [reportDetail, setReportDetail] = useState("");
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
 
   useEffect(() => {
     if (!configured || loading) return;
@@ -25,18 +31,18 @@ export function NoteDetail({ id }: { id: string }) {
       .then((next) => {
         if (cancelled) return;
         if (!next) {
-          setResult({ id, note: null, myRating: null, error: "This note is not in the library." });
+          setResult({ id, note: null, myRating: null, reported: false, error: "This note is not in the library." });
           return;
         }
         const canReadPrivate = next.note.status === "approved" || user?.uid === next.note.uploaderId || isStaffRole(role);
         if (!canReadPrivate) {
-          setResult({ id, note: null, myRating: null, error: "This note is not public yet." });
+          setResult({ id, note: null, myRating: null, reported: false, error: "This note is not public yet." });
           return;
         }
-        setResult({ id, note: next.note, myRating: next.myRating, error: null });
+        setResult({ id, note: next.note, myRating: next.myRating, reported: next.reported, error: null });
       })
       .catch((loadError: unknown) => {
-        if (!cancelled) setResult({ id, note: null, myRating: null, error: formatFirebaseError(loadError) });
+        if (!cancelled) setResult({ id, note: null, myRating: null, reported: false, error: formatFirebaseError(loadError) });
       });
     return () => {
       cancelled = true;
@@ -68,7 +74,7 @@ export function NoteDetail({ id }: { id: string }) {
     setRatingError(null);
     try {
       const next = await rateNote(note!.id, score);
-      setResult({ id, note: next.note, myRating: next.myRating, error: null });
+      setResult({ id, note: next.note, myRating: next.myRating, reported: result?.reported ?? false, error: null });
     } catch (rateError: unknown) {
       setRatingError(rateError instanceof Error ? rateError.message : "Could not save the rating.");
     } finally {
@@ -91,7 +97,7 @@ export function NoteDetail({ id }: { id: string }) {
       </div>
       {note.status === "approved" ? (
         <div className="mt-4">
-          <p className="text-sm font-medium">Rate 0–10</p>
+          <p className="text-sm font-medium">Rate this note, 0–10</p>
           {canRate ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {Array.from({ length: 11 }, (_, score) => (
@@ -127,6 +133,65 @@ export function NoteDetail({ id }: { id: string }) {
       {note.status === "declined" && note.declineReason ? (
         <p className="mt-4 text-sm text-clay">Declined: {note.declineReason}</p>
       ) : null}
+
+      {note.status === "approved" && user && user.uid !== note.uploaderId ? (
+        <div className="mt-6 border-t border-line pt-4">
+          {result?.reported ? (
+            <p className="text-sm text-muted">You reported this note. An admin can see it in the reported section.</p>
+          ) : (
+            <>
+              <button type="button" className="btn btn-warn" onClick={() => setReportOpen((open) => !open)}>
+                {reportOpen ? "Close report" : "Report note"}
+              </button>
+              {reportOpen ? (
+                <form
+                  className="mt-3 grid max-w-lg gap-3"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    setReporting(true);
+                    setReportError(null);
+                    void reportNote(note.id, reportReason, reportDetail)
+                      .then(() => {
+                        setResult((current) => (current ? { ...current, reported: true } : current));
+                        setReportOpen(false);
+                      })
+                      .catch((submitError: unknown) => setReportError(formatFirebaseError(submitError)))
+                      .finally(() => setReporting(false));
+                  }}
+                >
+                  <label>
+                    <span className="label">Reason</span>
+                    <select className="field" value={reportReason} onChange={(event) => setReportReason(event.target.value)}>
+                      {REPORT_REASONS.map((reason) => (
+                        <option key={reason} value={reason}>
+                          {reason}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span className="label">Detail</span>
+                    <input
+                      className="field"
+                      value={reportDetail}
+                      maxLength={300}
+                      placeholder="Optional"
+                      onChange={(event) => setReportDetail(event.target.value)}
+                    />
+                  </label>
+                  {reportError ? <p className="text-sm text-clay">{reportError}</p> : null}
+                  <button type="submit" className="btn btn-danger w-fit" disabled={reporting}>
+                    {reporting ? "Sending…" : "Send report"}
+                  </button>
+                </form>
+              ) : null}
+            </>
+          )}
+        </div>
+      ) : null}
+      {note.status === "approved" && !user ? <p className="mt-6 text-sm text-muted">Sign in to report this note.</p> : null}
+
+      <NoteSummary noteId={note.id} signedIn={Boolean(user)} />
 
       {note.status === "approved" ? <PracticeQuiz noteId={note.id} signedIn={Boolean(user)} /> : null}
 

@@ -3,8 +3,9 @@ import { parseTags } from "@/lib/validation";
 import type { AiFlag, AiFlagKind, QuizQuestion } from "@/lib/types";
 
 const MODELS = [
-  process.env.GEMINI_MODEL?.trim() || "gemini-4-hydrogen",
-  "gemini-4-hydrogen",
+  "gemini-3.5-flash",
+  process.env.GEMINI_MODEL?.trim() || "",
+  "gemini-3.5-flash-lite",
   "gemini-3.8-flash",
 ].filter((model, index, all) => model && all.indexOf(model) === index);
 
@@ -54,55 +55,76 @@ function failureMessage(failures: string[]) {
   if (/high demand|UNAVAILABLE|overloaded|resource exhausted/i.test(text)) {
     return "Gemini is busy right now. Try again in a moment.";
   }
+  if (/timed out|timeout/i.test(text)) {
+    return "Gemini took too long. Try again.";
+  }
   return "Gemini could not read this file.";
 }
 
-async function generate(parts: Array<Record<string, unknown>>) {
+async function postModel(
+  model: string,
+  parts: Array<Record<string, unknown>>,
+  thinking: boolean,
+  stream: boolean,
+  signal: AbortSignal,
+  temperature = 0.2,
+) {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) throw new Error("Gemini is not configured.");
+  const generationConfig: Record<string, unknown> = {
+    temperature,
+    maxOutputTokens: 4096,
+    responseMimeType: "application/json",
+  };
+  if (thinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  const action = stream ? "streamGenerateContent?alt=sse" : "generateContent";
+  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:${action}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": key,
+    },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts }],
+      generationConfig,
+    }),
+    signal,
+  });
+}
+
+async function generate(parts: Array<Record<string, unknown>>) {
   const failures: string[] = [];
   for (const model of MODELS) {
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": key,
-          },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts }],
-            generationConfig: {
-              temperature: 0.2,
-              maxOutputTokens: 4096,
-              responseMimeType: "application/json",
-              thinkingConfig: { thinkingBudget: 0 },
-            },
-          }),
-          signal: AbortSignal.timeout(45_000),
-        },
-      );
-      if (response.ok) {
-        const body = (await response.json()) as {
-          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-        };
-        const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ?? "";
-        if (!text) {
-          failures.push("The model returned an empty answer.");
+    for (const thinking of [true, false]) {
+      try {
+        const response = await postModel(model, parts, thinking, false, AbortSignal.timeout(45_000));
+        if (response.ok) {
+          const body = (await response.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+          };
+          const text =
+            body.candidates?.[0]?.content?.parts
+              ?.filter((part) => !part.thought)
+              .map((part) => part.text ?? "")
+              .join("") ?? "";
+          if (!text) {
+            failures.push("The model returned an empty answer.");
+            break;
+          }
+          return parseModelJson(text);
+        }
+        const detail = apiMessage(await response.text());
+        console.error("Gemini request failed", model, response.status, detail);
+        failures.push(detail);
+        if (thinking && response.status === 400) continue;
+        break;
+      } catch (error) {
+        if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+          failures.push("The model timed out.");
           break;
         }
-        return parseModelJson(text);
+        throw error;
       }
-      const detail = apiMessage(await response.text());
-      console.error("Gemini request failed", model, response.status, detail);
-      failures.push(detail);
-      const busy = response.status === 503 || response.status === 429;
-      if (busy && attempt === 0) {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        continue;
-      }
-      break;
     }
   }
   throw new Error(failureMessage(failures));
@@ -170,6 +192,41 @@ export async function screenNote(input: {
   return sanitizeScreen(raw);
 }
 
+const SUMMARY_LANGUAGES = {
+  en: "English",
+  si: "Sinhala",
+  ta: "Tamil",
+} as const;
+
+export async function summarizeNote(input: {
+  title: string;
+  subject: string;
+  language: keyof typeof SUMMARY_LANGUAGES;
+  source?: string;
+  bytes?: Uint8Array;
+  mime?: string;
+}): Promise<string> {
+  const parts: Array<Record<string, unknown>> = [
+    {
+      text: [
+        "Summarize this Advanced Level school note for a student.",
+        `Subject: ${input.subject}. Title: ${input.title}.`,
+        `Write the summary in ${SUMMARY_LANGUAGES[input.language]} only. Do not mix in another language.`,
+        "Use only the note. Do not invent facts.",
+        "Return JSON { summary }.",
+        "summary is 2 to 4 short paragraphs of plain text, covering the main ideas a student should remember.",
+        input.source ? `\nNote text:\n${input.source.slice(0, 6000)}` : "",
+      ].join("\n"),
+    },
+  ];
+  if (input.bytes && input.mime) parts.push(filePart(input.bytes, input.mime));
+  const raw = await generate(parts);
+  const record = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const summary = clip(record.summary, 2500);
+  if (summary.length < 40) throw new Error("Gemini could not summarize this note.");
+  return summary;
+}
+
 export async function quizFromNote(input: {
   title: string;
   subject: string;
@@ -208,6 +265,22 @@ export async function quizFromNote(input: {
     .slice(0, 4);
   if (quiz.length < 2) throw new Error("Gemini could not make a quiz from this note.");
   return quiz;
+}
+
+export async function* streamQuizFromNote(input: {
+  title: string;
+  subject: string;
+  source?: string;
+  bytes?: Uint8Array;
+  mime?: string;
+  signal?: AbortSignal;
+}): AsyncGenerator<QuizQuestion> {
+  if (input.signal?.aborted) return;
+  const questions = await quizFromNote(input);
+  for (const question of questions) {
+    if (input.signal?.aborted) return;
+    yield question;
+  }
 }
 
 function sanitizeScreen(raw: unknown): NoteScreen {

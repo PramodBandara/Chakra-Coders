@@ -39,6 +39,8 @@ type Messages = {
   approvedNotes: (count: number) => string;
   sortedBy: (sort: "rating" | "date") => string;
   ratings: (count: number) => string;
+  faqTitle: string;
+  faq: { question: string; answer: string; note?: string }[];
 };
 
 const en: Messages = {
@@ -73,6 +75,24 @@ const en: Messages = {
   approvedNotes: (count) => `${count} approved ${count === 1 ? "note" : "notes"}`,
   sortedBy: (sort) => `Sorted by ${sort === "rating" ? "rating" : "date"}`,
   ratings: (count) => `${count} ${count === 1 ? "rating" : "ratings"}`,
+  faqTitle: "Frequently Asked Questions",
+  faq: [
+    {
+      question: "What can I use this app for?",
+      answer:
+        "It is a shared library for finding Advanced Level notes, searching by subject or tags, rating resources, and practicing with quizzes.",
+    },
+    {
+      question: "Why are my uploaded notes not visible in the library?",
+      answer: "All uploads go through moderator review first. They appear publicly only after they are approved.",
+      note: "If you don't add a clear description of notes, it won't be accepted by the admin. And don't upload blurry images.",
+    },
+    {
+      question: "What files can I upload and are there limits?",
+      answer:
+        "You can upload PDF, JPEG, or PNG files up to 10 MB, with a limit of five new uploads per day. Sign in with Google to upload.",
+    },
+  ],
 };
 
 const si: Messages = {
@@ -107,6 +127,23 @@ const si: Messages = {
   approvedNotes: (count) => `අනුමත සටහන් ${count}`,
   sortedBy: (sort) => (sort === "rating" ? "ශ්‍රේණිය අනුව පිළිවෙළ කර ඇත" : "දිනය අනුව පිළිවෙළ කර ඇත"),
   ratings: (count) => `ශ්‍රේණිගත කිරීම් ${count}`,
+  faqTitle: "නිතර අසන ප්‍රශ්න",
+  faq: [
+    {
+      question: "මෙම යෙදුමෙන් මට කළ හැක්කේ කුමක්ද?",
+      answer:
+        "මෙය උසස් පෙළ සටහන් සොයා ගැනීමට, විෂය හෝ ටැග් අනුව සෙවීමට, සටහන් ශ්‍රේණිගත කිරීමට සහ ප්‍රශ්නාවලියකින් පුහුණු වීමට බෙදාගත් පුස්තකාලයකි.",
+    },
+    {
+      question: "මා උඩුගත කළ සටහන් පුස්තකාලයේ නොපෙනෙන්නේ ඇයි?",
+      answer: "සියලු උඩුගත කිරීම් පළමුව මධ්‍යස්ථකරුවෙකුගේ සමාලෝචනයට යයි. ඒවා අනුමත වූ පසුව පමණක් ප්‍රසිද්ධව පෙනේ.",
+      note: "සටහන් පිළිබඳ පැහැදිලි විස්තරයක් එකතු නොකළහොත් පරිපාලකයා එය පිළිගන්නේ නැත. බොඳ වූ රූප උඩුගත නොකරන්න.",
+    },
+    {
+      question: "මට උඩුගත කළ හැකි ගොනු මොනවාද, සීමා තිබේද?",
+      answer: "ඔබට PDF, JPEG හෝ PNG ගොනු මෙගාබයිට් 10 දක්වා උඩුගත කළ හැක. දිනකට නව උඩුගත කිරීම් පහක සීමාවක් ඇත. උඩුගත කිරීමට Google සමඟ පිවිසෙන්න.",
+    },
+  ],
 };
 
 const ta: Messages = {
@@ -141,6 +178,24 @@ const ta: Messages = {
   approvedNotes: (count) => `${count} அங்கீகரிக்கப்பட்ட குறிப்புகள்`,
   sortedBy: (sort) => (sort === "rating" ? "மதிப்பீட்டின்படி வரிசைப்படுத்தப்பட்டது" : "தேதியின்படி வரிசைப்படுத்தப்பட்டது"),
   ratings: (count) => `${count} மதிப்பீடுகள்`,
+  faqTitle: "அடிக்கடி கேட்கப்படும் கேள்விகள்",
+  faq: [
+    {
+      question: "இந்தச் செயலியை நான் எதற்குப் பயன்படுத்தலாம்?",
+      answer:
+        "இது உயர்தரப் படிப்புக் குறிப்புகளைக் கண்டுபிடிக்க, பாடம் அல்லது குறிச்சொல் மூலம் தேட, மதிப்பிட, மற்றும் வினாடி வினாக்களால் பயிற்சி செய்ய பகிரப்படும் நூலகம்.",
+    },
+    {
+      question: "நான் பதிவேற்றிய குறிப்புகள் நூலகத்தில் ஏன் தெரியவில்லை?",
+      answer: "அனைத்துப் பதிவேற்றங்களும் முதலில் மதிப்பீட்டாளர் பரிசீலனைக்குச் செல்லும். அங்கீகரிக்கப்பட்ட பிறகே அவை பொதுவாகத் தெரியும்.",
+      note: "குறிப்புகளுக்குத் தெளிவான விளக்கத்தைச் சேர்க்காவிட்டால் நிர்வாகி அதை ஏற்க மாட்டார். மங்கலான படங்களைப் பதிவேற்ற வேண்டாம்.",
+    },
+    {
+      question: "நான் எந்தக் கோப்புகளைப் பதிவேற்றலாம், வரம்புகள் உள்ளனவா?",
+      answer:
+        "நீங்கள் PDF, JPEG அல்லது PNG கோப்புகளை 10 MB வரை பதிவேற்றலாம். ஒரு நாளைக்கு புதிய பதிவேற்றங்கள் ஐந்து. பதிவேற்ற Google மூலம் உள்நுழையவும்.",
+    },
+  ],
 };
 
 export const MESSAGES: Record<Locale, Messages> = { en, si, ta };

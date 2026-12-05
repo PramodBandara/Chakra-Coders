@@ -49,8 +49,7 @@
 }
 
 .brand-dark,
-.book-dark,
-.children-papers-dark {
+.book-dark {
   display: none !important;
 }
 
@@ -66,14 +65,6 @@
 
 [data-theme="dark"] .brand-dark {
   display: block !important;
-}
-
-[data-theme="dark"] .children-papers-light {
-  display: none;
-}
-
-[data-theme="dark"] .children-papers-dark {
-  display: block;
 }
 
 [data-theme="dark"] .btn-warn {

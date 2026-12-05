@@ -170,6 +170,17 @@ export async function suggestNoteFields(file: File) {
   };
 }
 
+export async function summarizeNote(noteId: string, language: "en" | "si" | "ta") {
+  const response = await fetch(`/api/notes/${noteId}/summary`, {
+    method: "POST",
+    headers: { ...(await authHeader(true)), "Content-Type": "application/json" },
+    body: JSON.stringify({ language }),
+  });
+  const body = await readJson<{ summary?: string }>(response);
+  if (!response.ok || !body.summary) throw new Error(body.error || "Could not summarize this note.");
+  return body.summary;
+}
+
 export async function streamQuiz(noteId: string, onQuestion: (question: QuizQuestion) => void, signal?: AbortSignal) {
   const response = await fetch(`/api/notes/${noteId}/quiz`, {
     method: "POST",

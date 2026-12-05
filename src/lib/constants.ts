@@ -18,6 +18,8 @@ export const MAX_AI_SUGGESTS_PER_DAY = 12;
 
 export const MAX_AI_QUIZZES_PER_DAY = 15;
 
+export const MAX_AI_SUMMARIES_PER_DAY = 20;
+
 export const SUBJECTS = [
   "Combined Mathematics",
   "Physics",

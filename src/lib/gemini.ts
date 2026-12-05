@@ -192,6 +192,41 @@ export async function screenNote(input: {
   return sanitizeScreen(raw);
 }
 
+const SUMMARY_LANGUAGES = {
+  en: "English",
+  si: "Sinhala",
+  ta: "Tamil",
+} as const;
+
+export async function summarizeNote(input: {
+  title: string;
+  subject: string;
+  language: keyof typeof SUMMARY_LANGUAGES;
+  source?: string;
+  bytes?: Uint8Array;
+  mime?: string;
+}): Promise<string> {
+  const parts: Array<Record<string, unknown>> = [
+    {
+      text: [
+        "Summarize this Advanced Level school note for a student.",
+        `Subject: ${input.subject}. Title: ${input.title}.`,
+        `Write the summary in ${SUMMARY_LANGUAGES[input.language]} only. Do not mix in another language.`,
+        "Use only the note. Do not invent facts.",
+        "Return JSON { summary }.",
+        "summary is 2 to 4 short paragraphs of plain text, covering the main ideas a student should remember.",
+        input.source ? `\nNote text:\n${input.source.slice(0, 6000)}` : "",
+      ].join("\n"),
+    },
+  ];
+  if (input.bytes && input.mime) parts.push(filePart(input.bytes, input.mime));
+  const raw = await generate(parts);
+  const record = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const summary = clip(record.summary, 2500);
+  if (summary.length < 40) throw new Error("Gemini could not summarize this note.");
+  return summary;
+}
+
 export async function quizFromNote(input: {
   title: string;
   subject: string;

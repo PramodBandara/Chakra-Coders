@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { NoteSummary } from "@/components/note-summary";
 import { PracticeQuiz } from "@/components/practice-quiz";
 import { RatingBadge } from "@/components/rating-badge";
 import { SetupPanel } from "@/components/setup-panel";
@@ -139,7 +140,7 @@ export function NoteDetail({ id }: { id: string }) {
             <p className="text-sm text-muted">You reported this note. An admin can see it in the reported section.</p>
           ) : (
             <>
-              <button type="button" className="btn btn-quiet" onClick={() => setReportOpen((open) => !open)}>
+              <button type="button" className="btn btn-warn" onClick={() => setReportOpen((open) => !open)}>
                 {reportOpen ? "Close report" : "Report note"}
               </button>
               {reportOpen ? (
@@ -189,6 +190,8 @@ export function NoteDetail({ id }: { id: string }) {
         </div>
       ) : null}
       {note.status === "approved" && !user ? <p className="mt-6 text-sm text-muted">Sign in to report this note.</p> : null}
+
+      <NoteSummary noteId={note.id} signedIn={Boolean(user)} />
 
       {note.status === "approved" ? <PracticeQuiz noteId={note.id} signedIn={Boolean(user)} /> : null}
 

@@ -31,6 +31,7 @@ type StoredNote = {
   searchText?: string | null;
   aiFlags?: AiFlag[];
   quiz?: QuizQuestion[] | null;
+  summaries?: Partial<Record<"en" | "si" | "ta", string>>;
   createdAt: string;
   updatedAt: string;
 };
@@ -48,7 +49,7 @@ type StoredReport = {
   status: "open" | "dismissed";
 };
 
-type AiUsage = Record<string, { day: string; suggests: number; quizzes: number }>;
+type AiUsage = Record<string, { day: string; suggests: number; quizzes: number; summaries: number }>;
 
 const BUCKET = "note-files";
 const INDEX = "notes.json";
@@ -540,11 +541,33 @@ export async function saveNoteQuiz(noteId: string, quiz: QuizQuestion[]) {
   });
 }
 
-export async function consumeAiUse(uid: string, kind: "suggests" | "quizzes", limit: number) {
+export async function readStoredSummary(noteId: string, language: "en" | "si" | "ta") {
+  const note = await readStoredNote(noteId);
+  return note?.summaries?.[language]?.trim() || null;
+}
+
+export async function saveNoteSummary(noteId: string, language: "en" | "si" | "ta", summary: string) {
+  await locked(async () => {
+    const notes = await readNotes();
+    const note = notes.find((item) => item.id === noteId);
+    if (!note) throw new Error("This note is not in the library.");
+    note.summaries = { ...note.summaries, [language]: summary };
+    note.updatedAt = new Date().toISOString();
+    await writeNotes(notes);
+  });
+}
+
+export async function consumeAiUse(uid: string, kind: "suggests" | "quizzes" | "summaries", limit: number) {
   await locked(async () => {
     const usage = await readJsonFile<AiUsage>(USAGE, {});
     const day = new Date().toISOString().slice(0, 10);
-    const current = usage[uid]?.day === day ? usage[uid] : { day, suggests: 0, quizzes: 0 };
+    const saved = usage[uid]?.day === day ? usage[uid] : null;
+    const current = {
+      day,
+      suggests: saved?.suggests ?? 0,
+      quizzes: saved?.quizzes ?? 0,
+      summaries: saved?.summaries ?? 0,
+    };
     if (current[kind] >= limit) {
       const error = new Error(`You can use this ${limit} times per day.`) as Error & { status?: number };
       error.status = 429;

@@ -69,6 +69,16 @@
   display: block;
 }
 
+[data-theme="dark"] .btn-warn {
+  background-color: #3a2c16;
+  color: #f3c98a;
+  --tw-ring-color: #a67a32;
+}
+
+[data-theme="dark"] .btn-warn:hover {
+  background-color: #4a381c;
+}
+
 [data-theme="dark"] .theme-icon-moon {
   display: none;
 }
@@ -96,6 +106,9 @@
   }
   .btn-danger {
     @apply bg-clay text-white hover:bg-[#d64545];
+  }
+  .btn-warn {
+    @apply bg-[#fff6e8] text-[#9a5b12] ring-1 ring-[#e2b15a] hover:bg-[#ffefd6];
   }
   .field {
     @apply w-full rounded-md border border-line bg-card px-3 py-2 text-sm text-ink outline-none placeholder:text-muted/80 focus:border-pine focus:ring-2 focus:ring-pine/20;

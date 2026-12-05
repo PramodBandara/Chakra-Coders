@@ -8,7 +8,7 @@ import { NoteLibrary } from "@/components/note-library";
 import { FaqSection } from "@/components/faq-section";
 
 export const metadata: Metadata = {
-  title: "Library",
+  title: "Learnora",
 };
 
 export default function HomePage() {

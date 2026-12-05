@@ -68,7 +68,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Suspense>
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10 lg:px-10 lg:py-10">{children}</main>
-              <SiteFooter />
+              <Suspense fallback={null}>
+                <SiteFooter />
+              </Suspense>
             </div>
           </div>
         </AuthProvider>

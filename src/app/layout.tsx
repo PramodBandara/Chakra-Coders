@@ -4,6 +4,7 @@ import { Noto_Sans_Sinhala, Noto_Sans_Tamil, Source_Serif_4 } from "next/font/go
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { LanguageProvider } from "@/components/language-provider";
+import { OnboardingGate } from "@/components/onboarding-gate";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -62,17 +63,38 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh bg-paper">
         <LanguageProvider>
         <AuthProvider>
-          <div className="flex min-h-dvh flex-col md:flex-row">
-            <Suspense fallback={<div className="h-14 border-b border-line bg-paper md:h-dvh md:w-[4.75rem] md:border-r lg:w-60" />}>
-              <SiteHeader />
-            </Suspense>
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10 lg:px-10 lg:py-10">{children}</main>
-              <Suspense fallback={null}>
-                <SiteFooter />
-              </Suspense>
-            </div>
-          </div>
+          {/* usePathname() in the gate must sit behind a Suspense boundary (cacheComponents) */}
+          <Suspense
+            fallback={
+              <div className="flex min-h-dvh flex-col md:flex-row">
+                <div className="hidden h-dvh w-[4.75rem] shrink-0 border-r border-line bg-sidebar md:flex lg:w-60" />
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                  <div className="h-14 border-b border-line bg-paper md:hidden" />
+                  <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10 lg:px-10 lg:py-10" />
+                </div>
+              </div>
+            }
+          >
+            <OnboardingGate>
+              <div className="flex min-h-dvh flex-col md:flex-row">
+                <Suspense
+                  fallback={
+                    <div className="h-14 border-b border-line bg-paper md:h-dvh md:w-[4.75rem] md:border-r lg:w-60" />
+                  }
+                >
+                  <SiteHeader />
+                </Suspense>
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                  <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10 lg:px-10 lg:py-10">
+                    {children}
+                  </main>
+                  <Suspense fallback={null}>
+                    <SiteFooter />
+                  </Suspense>
+                </div>
+              </div>
+            </OnboardingGate>
+          </Suspense>
         </AuthProvider>
         </LanguageProvider>
       </body>

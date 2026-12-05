@@ -1,4 +1,14 @@
 import { SUBJECTS } from "@/lib/constants";
+import type {
+  AdultPurpose,
+  ALStream,
+  Grade,
+  MastersYear,
+  Medium,
+  StudyField,
+  UniversityYear,
+  UserType,
+} from "@/lib/onboarding-options";
 
 export const LOCALES = ["en", "si", "ta"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -23,6 +33,12 @@ type Messages = {
   moderator: string;
   checkingSession: string;
   signInNotConfigured: string;
+  onboardingEyebrow: string;
+  onboardingHeading: string;
+  onboardingSigninHeading: string;
+  onboardingSigninBody: string;
+  onboardingReturning: string;
+  onboardingLoadFailed: string;
   subject: string;
   allSubjects: string;
   search: string;
@@ -41,6 +57,56 @@ type Messages = {
   ratings: (count: number) => string;
   faqTitle: string;
   faq: { question: string; answer: string; note?: string }[];
+  onboardingIntro: string;
+  onboardingAgeLabel: string;
+  onboardingAgeHint: string;
+  onboardingAgePlaceholder: string;
+  onboardingUserTypeLegend: string;
+  onboardingUserTypeLabels: Record<UserType, string>;
+  onboardingGradeLegend: string;
+  onboardingGradeLabels: Record<Grade, string>;
+  onboardingStreamLegend: string;
+  onboardingStreamLabels: Record<ALStream, string>;
+  onboardingMediumLegend: string;
+  onboardingMediumLabels: Record<Medium, string>;
+  onboardingSubjectsLegend: string;
+  onboardingSubjectsHint: string;
+  onboardingYearLegend: string;
+  onboardingUniversityYearLabels: Record<UniversityYear, string>;
+  onboardingMastersYearLabels: Record<MastersYear, string>;
+  onboardingFieldLegend: string;
+  onboardingFieldLabels: Record<StudyField, string>;
+  onboardingFieldOtherLabel: string;
+  onboardingFieldOtherPlaceholder: string;
+  onboardingInstitutionLabel: string;
+  onboardingInstitutionPlaceholder: string;
+  onboardingAdultPurposeLegend: string;
+  onboardingAdultPurposeLabels: Record<AdultPurpose, string>;
+  onboardingSelectPlaceholder: string;
+  onboardingOptional: string;
+  onboardingPrivacyTitle: string;
+  onboardingPrivacyAge: string;
+  onboardingPrivacyVisibility: string;
+  onboardingPrivacyEdit: string;
+  onboardingConsentLabel: string;
+  onboardingSubmit: string;
+  onboardingSubmitEdit: string;
+  onboardingSubmitting: string;
+  onboardingWarningSchoolAge: string;
+  onboardingWarningUniversityAge: string;
+  onboardingErrorAgeRequired: string;
+  onboardingErrorAgeRange: string;
+  onboardingErrorUserType: string;
+  onboardingErrorGrade: string;
+  onboardingErrorStream: string;
+  onboardingErrorYear: string;
+  onboardingErrorField: string;
+  onboardingErrorFieldOtherRequired: string;
+  onboardingErrorFieldOtherLength: string;
+  onboardingErrorInstitutionLength: string;
+  onboardingErrorAdultPurpose: string;
+  onboardingErrorConsent: string;
+  onboardingErrorSubmit: string;
 };
 
 const en: Messages = {
@@ -59,6 +125,12 @@ const en: Messages = {
   moderator: "Moderator",
   checkingSession: "Checking session…",
   signInNotConfigured: "Sign-in not configured",
+  onboardingEyebrow: "Before you start",
+  onboardingHeading: "Study details",
+  onboardingSigninHeading: "Sign in to share your study details",
+  onboardingSigninBody: "These answers only tailor the notes you see. They are not shown to other students.",
+  onboardingReturning: "Saved. Taking you back…",
+  onboardingLoadFailed: "Could not check your study details. Please sign in again.",
   subject: "Subject",
   allSubjects: "All subjects",
   search: "Search",
@@ -93,6 +165,99 @@ const en: Messages = {
         "You can upload PDF, JPEG, or PNG files up to 10 MB, with a limit of five new uploads per day. Sign in with Google to upload.",
     },
   ],
+  onboardingIntro: "Answer a few questions so we can show notes that fit you.",
+  onboardingAgeLabel: "Age",
+  onboardingAgeHint: "Your age is private and is never shown to anyone.",
+  onboardingAgePlaceholder: "17",
+  onboardingUserTypeLegend: "Which best describes you?",
+  onboardingUserTypeLabels: {
+    school_student: "School student",
+    undergraduate: "Undergraduate",
+    masters: "Master's student",
+    other_adult: "Other adult",
+  },
+  onboardingGradeLegend: "Grade",
+  onboardingGradeLabels: {
+    below_10: "Grade 9 or below",
+    "10": "Grade 10",
+    "11": "Grade 11",
+    "12": "Grade 12",
+    "13": "Grade 13",
+  },
+  onboardingStreamLegend: "A/L stream",
+  onboardingStreamLabels: {
+    physical_science: "Physical Science",
+    biological_science: "Biological Science",
+    commerce: "Commerce",
+    arts: "Arts",
+    technology: "Technology",
+    not_sure: "Not sure yet",
+  },
+  onboardingMediumLegend: "Medium of study",
+  onboardingMediumLabels: { sinhala: "Sinhala", tamil: "Tamil", english: "English" },
+  onboardingSubjectsLegend: "Subjects of interest",
+  onboardingSubjectsHint: "Choose any subjects you study or want notes for.",
+  onboardingYearLegend: "Year of study",
+  onboardingUniversityYearLabels: {
+    "1": "1st year",
+    "2": "2nd year",
+    "3": "3rd year",
+    "4": "4th year",
+    "5_plus": "5th year or more",
+  },
+  onboardingMastersYearLabels: {
+    "1": "1st year",
+    "2": "2nd year",
+    thesis_or_completed: "Thesis or coursework completed",
+  },
+  onboardingFieldLegend: "Field of study",
+  onboardingFieldLabels: {
+    engineering: "Engineering",
+    it_computing: "IT and computing",
+    medicine_health: "Medicine and health",
+    management_commerce: "Management and commerce",
+    arts_humanities: "Arts and humanities",
+    science: "Science",
+    law: "Law",
+    other: "Other",
+  },
+  onboardingFieldOtherLabel: "Your field of study",
+  onboardingFieldOtherPlaceholder: "For example, Architecture",
+  onboardingInstitutionLabel: "University or institute",
+  onboardingInstitutionPlaceholder: "For example, University of Colombo",
+  onboardingAdultPurposeLegend: "How will you use Learnora?",
+  onboardingAdultPurposeLabels: {
+    parent_guardian: "A parent or guardian",
+    teacher_tutor: "A teacher or tutor",
+    self_learner: "Learning on my own",
+    professional: "A working professional",
+    other: "Something else",
+  },
+  onboardingSelectPlaceholder: "Select…",
+  onboardingOptional: "Optional",
+  onboardingPrivacyTitle: "Your privacy",
+  onboardingPrivacyAge: "Your age is private and is never shown to anyone.",
+  onboardingPrivacyVisibility: "Your name, grade, and level are visible only to signed-in users.",
+  onboardingPrivacyEdit: "You can change these answers at any time.",
+  onboardingConsentLabel: "I understand how my answers are used.",
+  onboardingSubmit: "Continue",
+  onboardingSubmitEdit: "Save changes",
+  onboardingSubmitting: "Please wait…",
+  onboardingWarningSchoolAge: "Please double-check your age and grade.",
+  onboardingWarningUniversityAge: "Please double-check your age and year of study.",
+  onboardingErrorAgeRequired: "Enter your age.",
+  onboardingErrorAgeRange: "Your age must be a whole number from 10 to 99.",
+  onboardingErrorUserType: "Choose the option that best describes you.",
+  onboardingErrorGrade: "Choose your grade.",
+  onboardingErrorStream: "Choose your A/L stream.",
+  onboardingErrorYear: "Choose your year of study.",
+  onboardingErrorField: "Choose your field of study.",
+  onboardingErrorFieldOtherRequired: "Describe your field of study.",
+  onboardingErrorFieldOtherLength: "Use 80 characters or fewer.",
+  onboardingErrorInstitutionLength: "Use 100 characters or fewer.",
+  onboardingErrorAdultPurpose: "Choose how you will use Learnora.",
+  onboardingErrorConsent: "Tick the box to continue.",
+  onboardingErrorSubmit: "Something went wrong. Please try again.",
 };
 
 const si: Messages = {
@@ -111,6 +276,12 @@ const si: Messages = {
   moderator: "මධ්‍යස්ථකරු",
   checkingSession: "සැසිය පරීක්ෂා කරමින්…",
   signInNotConfigured: "පිවිසුම සකසා නැත",
+  onboardingEyebrow: "ආරම්භයට පෙර",
+  onboardingHeading: "අධ්‍යාපන තොරතුරු",
+  onboardingSigninHeading: "අධ්‍යාපන තොරතුරු බෙදා ගැනීමට පිවිසෙන්න",
+  onboardingSigninBody: "මෙම පිළිතුරු ඔබ දකින සටහන් පමණක් ගැලපෙයි. ඒවා වෙනත් සිසුන්ට පෙන්වන්නේ නැත.",
+  onboardingReturning: "සුරකින ලදී. ආපසු ගෙන යමින්…",
+  onboardingLoadFailed: "ඔබේ අධ්‍යාපන තොරතුරු පරීක්ෂා කළ නොහැකි විය. නැවත පිවිසෙන්න.",
   subject: "විෂය",
   allSubjects: "සියලු විෂයයන්",
   search: "සොයන්න",
@@ -144,6 +315,99 @@ const si: Messages = {
       answer: "ඔබට PDF, JPEG හෝ PNG ගොනු මෙගාබයිට් 10 දක්වා උඩුගත කළ හැක. දිනකට නව උඩුගත කිරීම් පහක සීමාවක් ඇත. උඩුගත කිරීමට Google සමඟ පිවිසෙන්න.",
     },
   ],
+  onboardingIntro: "ඔබට ගැළපෙන සටහන් පෙන්වීමට කෙටි ප්‍රශ්න කිහිපයක් අසන්නෙමු.",
+  onboardingAgeLabel: "වයස",
+  onboardingAgeHint: "ඔබේ වයස පෞද්ගලිකයි. එය කිසිවෙකුට නොපෙන්වයි.",
+  onboardingAgePlaceholder: "17",
+  onboardingUserTypeLegend: "ඔබව හොඳින්ම විස්තර කරන්නේ කුමක්ද?",
+  onboardingUserTypeLabels: {
+    school_student: "පාසල් සිසුවෙක්",
+    undergraduate: "විශ්වවිද්‍යාල ශිෂ්‍යයෙක්",
+    masters: "මාස්ටර් උපාධි ශිෂ්‍යයෙක්",
+    other_adult: "වෙනත් වැඩිහිටියෙක්",
+  },
+  onboardingGradeLegend: "ශ්‍රේණිය",
+  onboardingGradeLabels: {
+    below_10: "9 ශ්‍රේණිය හෝ ඊට පහළ",
+    "10": "10 ශ්‍රේණිය",
+    "11": "11 ශ්‍රේණිය",
+    "12": "12 ශ්‍රේණිය",
+    "13": "13 ශ්‍රේණිය",
+  },
+  onboardingStreamLegend: "උසස් පෙළ විෂය ධාරාව",
+  onboardingStreamLabels: {
+    physical_science: "භෞතික විද්‍යා ධාරාව",
+    biological_science: "ජීව විද්‍යා ධාරාව",
+    commerce: "වාණිජ ධාරාව",
+    arts: "කලා ධාරාව",
+    technology: "තාක්ෂණවේද ධාරාව",
+    not_sure: "තවම තීරණය කර නැත",
+  },
+  onboardingMediumLegend: "ඉගෙනුම් මාධ්‍යය",
+  onboardingMediumLabels: { sinhala: "සිංහල", tamil: "දෙමළ", english: "ඉංග්‍රීසි" },
+  onboardingSubjectsLegend: "උනන්දුවක් ඇති විෂයයන්",
+  onboardingSubjectsHint: "ඔබ ඉගෙන ගන්නා හෝ සටහන් අවශ්‍ය විෂයයන් තෝරන්න.",
+  onboardingYearLegend: "ඉගෙනුම් වර්ෂය",
+  onboardingUniversityYearLabels: {
+    "1": "1 වන වර්ෂය",
+    "2": "2 වන වර්ෂය",
+    "3": "3 වන වර්ෂය",
+    "4": "4 වන වර්ෂය",
+    "5_plus": "5 වන වර්ෂය හෝ ඊට වැඩි",
+  },
+  onboardingMastersYearLabels: {
+    "1": "1 වන වර්ෂය",
+    "2": "2 වන වර්ෂය",
+    thesis_or_completed: "නිබන්ධනය හෝ පාඨමාලාව අවසන් කර ඇත",
+  },
+  onboardingFieldLegend: "අධ්‍යයන ක්ෂේත්‍රය",
+  onboardingFieldLabels: {
+    engineering: "ඉංජිනේරු විද්‍යාව",
+    it_computing: "තොරතුරු තාක්ෂණය හා පරිගණක",
+    medicine_health: "වෛද්‍ය හා සෞඛ්‍ය",
+    management_commerce: "කළමනාකරණ හා වාණිජ",
+    arts_humanities: "කලා හා මානව ශාස්ත්‍ර",
+    science: "විද්‍යාව",
+    law: "නීතිය",
+    other: "වෙනත්",
+  },
+  onboardingFieldOtherLabel: "ඔබේ අධ්‍යයන ක්ෂේත්‍රය",
+  onboardingFieldOtherPlaceholder: "උදාහරණයක් ලෙස, ගෘහ නිර්මාණ ශිල්පය",
+  onboardingInstitutionLabel: "විශ්වවිද්‍යාලය හෝ ආයතනය",
+  onboardingInstitutionPlaceholder: "උදාහරණයක් ලෙස, කොළඹ විශ්වවිද්‍යාලය",
+  onboardingAdultPurposeLegend: "ඔබ Learnora භාවිත කරන්නේ කෙසේද?",
+  onboardingAdultPurposeLabels: {
+    parent_guardian: "මවුපියෙක් හෝ භාරකරුවෙක්",
+    teacher_tutor: "ගුරුවරයෙක් හෝ උපකාරකයෙක්",
+    self_learner: "මා විසින්ම ඉගෙන ගනිමි",
+    professional: "වෘත්තීය සේවකයෙක්",
+    other: "වෙනත් දෙයක්",
+  },
+  onboardingSelectPlaceholder: "තෝරන්න…",
+  onboardingOptional: "අත්‍යවශ්‍ය නොවේ",
+  onboardingPrivacyTitle: "ඔබේ පෞද්ගලිකත්වය",
+  onboardingPrivacyAge: "ඔබේ වයස පෞද්ගලිකයි. එය කිසිවෙකුට නොපෙන්වයි.",
+  onboardingPrivacyVisibility: "ඔබේ නම, ශ්‍රේණිය සහ මට්ටම පිවිසී සිටින පරිශීලකයන්ට පමණක් පෙනේ.",
+  onboardingPrivacyEdit: "මෙම පිළිතුරු ඕනෑම වේලාවක වෙනස් කළ හැක.",
+  onboardingConsentLabel: "මගේ පිළිතුරු භාවිත කරන ආකාරය මම තේරුම් ගත්තෙමි.",
+  onboardingSubmit: "ඉදිරියට යන්න",
+  onboardingSubmitEdit: "වෙනස්කම් සුරකින්න",
+  onboardingSubmitting: "මොහොතක් රැඳී සිටින්න…",
+  onboardingWarningSchoolAge: "ඔබේ වයස සහ ශ්‍රේණිය නැවත පරීක්ෂා කරන්න.",
+  onboardingWarningUniversityAge: "ඔබේ වයස සහ ඉගෙනුම් වර්ෂය නැවත පරීක්ෂා කරන්න.",
+  onboardingErrorAgeRequired: "ඔබේ වයස ඇතුළත් කරන්න.",
+  onboardingErrorAgeRange: "වයස 10 සිට 99 දක්වා සම්පූර්ණ සංඛ්‍යාවක් විය යුතුය.",
+  onboardingErrorUserType: "ඔබට හොඳින්ම ගැළපෙන විකල්පය තෝරන්න.",
+  onboardingErrorGrade: "ඔබේ ශ්‍රේණිය තෝරන්න.",
+  onboardingErrorStream: "ඔබේ උසස් පෙළ විෂය ධාරාව තෝරන්න.",
+  onboardingErrorYear: "ඔබේ ඉගෙනුම් වර්ෂය තෝරන්න.",
+  onboardingErrorField: "ඔබේ අධ්‍යයන ක්ෂේත්‍රය තෝරන්න.",
+  onboardingErrorFieldOtherRequired: "ඔබේ අධ්‍යයන ක්ෂේත්‍රය විස්තර කරන්න.",
+  onboardingErrorFieldOtherLength: "අකුරු 80ක් හෝ ඊට අඩුවෙන් භාවිත කරන්න.",
+  onboardingErrorInstitutionLength: "අකුරු 100ක් හෝ ඊට අඩුවෙන් භාවිත කරන්න.",
+  onboardingErrorAdultPurpose: "ඔබ Learnora භාවිත කරන ආකාරය තෝරන්න.",
+  onboardingErrorConsent: "ඉදිරියට යාමට කොටුව සලකුණු කරන්න.",
+  onboardingErrorSubmit: "යම් දෝෂයක් සිදු විය. නැවත උත්සාහ කරන්න.",
 };
 
 const ta: Messages = {
@@ -162,6 +426,12 @@ const ta: Messages = {
   moderator: "மதிப்பீட்டாளர்",
   checkingSession: "அமர்வு சரிபார்க்கப்படுகிறது…",
   signInNotConfigured: "உள்நுழைவு அமைக்கப்படவில்லை",
+  onboardingEyebrow: "தொடங்கும் முன்",
+  onboardingHeading: "படிப்பு விவரங்கள்",
+  onboardingSigninHeading: "படிப்பு விவரங்களைப் பகிர உள்நுழையவும்",
+  onboardingSigninBody: "இந்தப் பதில்கள் நீங்கள் காணும் குறிப்புகளை மட்டுமே பொருத்தும். அவை மற்ற மாணவர்களுக்குக் காட்டப்படாது.",
+  onboardingReturning: "சேமிக்கப்பட்டது. திரும்ப அழைத்துச் செல்கிறோம்…",
+  onboardingLoadFailed: "உங்கள் படிப்பு விவரங்களைச் சரிபார்க்க முடியவில்லை. மீண்டும் உள்நுழையவும்.",
   subject: "பாடம்",
   allSubjects: "அனைத்துப் பாடங்களும்",
   search: "தேடு",
@@ -196,6 +466,99 @@ const ta: Messages = {
         "நீங்கள் PDF, JPEG அல்லது PNG கோப்புகளை 10 MB வரை பதிவேற்றலாம். ஒரு நாளைக்கு புதிய பதிவேற்றங்கள் ஐந்து. பதிவேற்ற Google மூலம் உள்நுழையவும்.",
     },
   ],
+  onboardingIntro: "உங்களுக்குப் பொருந்தும் குறிப்புகளைக் காட்ட சில கேள்விகள்.",
+  onboardingAgeLabel: "வயது",
+  onboardingAgeHint: "உங்கள் வயது தனிப்பட்டது. அது யாருக்கும் காட்டப்படாது.",
+  onboardingAgePlaceholder: "17",
+  onboardingUserTypeLegend: "உங்களைச் சிறப்பாக விவரிப்பது எது?",
+  onboardingUserTypeLabels: {
+    school_student: "பள்ளி மாணவர்",
+    undergraduate: "பல்கலைக்கழக இளங்கலை மாணவர்",
+    masters: "முதுகலை மாணவர்",
+    other_adult: "மற்றொரு பெரியவர்",
+  },
+  onboardingGradeLegend: "தரம்",
+  onboardingGradeLabels: {
+    below_10: "9 ஆம் தரம் அல்லது அதற்குக் கீழ்",
+    "10": "10 ஆம் தரம்",
+    "11": "11 ஆம் தரம்",
+    "12": "12 ஆம் தரம்",
+    "13": "13 ஆம் தரம்",
+  },
+  onboardingStreamLegend: "உயர்தரப் பாடப்பிரிவு",
+  onboardingStreamLabels: {
+    physical_science: "இயற்பியல் அறிவியல் பிரிவு",
+    biological_science: "உயிரியல் அறிவியல் பிரிவு",
+    commerce: "வணிகப் பிரிவு",
+    arts: "கலைப் பிரிவு",
+    technology: "தொழில்நுட்பப் பிரிவு",
+    not_sure: "இன்னும் முடிவு செய்யவில்லை",
+  },
+  onboardingMediumLegend: "படிப்பு மொழி",
+  onboardingMediumLabels: { sinhala: "சிங்களம்", tamil: "தமிழ்", english: "ஆங்கிலம்" },
+  onboardingSubjectsLegend: "ஆர்வமுள்ள பாடங்கள்",
+  onboardingSubjectsHint: "நீங்கள் படிக்கும் அல்லது குறிப்புகள் வேண்டிய பாடங்களைத் தேர்ந்தெடுக்கவும்.",
+  onboardingYearLegend: "படிப்பு ஆண்டு",
+  onboardingUniversityYearLabels: {
+    "1": "1 ஆம் ஆண்டு",
+    "2": "2 ஆம் ஆண்டு",
+    "3": "3 ஆம் ஆண்டு",
+    "4": "4 ஆம் ஆண்டு",
+    "5_plus": "5 ஆம் ஆண்டு அல்லது அதற்கு மேல்",
+  },
+  onboardingMastersYearLabels: {
+    "1": "1 ஆம் ஆண்டு",
+    "2": "2 ஆம் ஆண்டு",
+    thesis_or_completed: "ஆய்வேடு அல்லது பாடநெறி முடிந்தது",
+  },
+  onboardingFieldLegend: "படிப்புத் துறை",
+  onboardingFieldLabels: {
+    engineering: "பொறியியல்",
+    it_computing: "தகவல் தொழில்நுட்பமும் கணினியும்",
+    medicine_health: "மருத்துவமும் சுகாதாரமும்",
+    management_commerce: "நிர்வாகமும் வணிகமும்",
+    arts_humanities: "கலைகளும் மனிதவியலும்",
+    science: "அறிவியல்",
+    law: "சட்டம்",
+    other: "மற்றவை",
+  },
+  onboardingFieldOtherLabel: "உங்கள் படிப்புத் துறை",
+  onboardingFieldOtherPlaceholder: "எடுத்துக்காட்டாக, கட்டிடக்கலை",
+  onboardingInstitutionLabel: "பல்கலைக்கழகம் அல்லது நிறுவனம்",
+  onboardingInstitutionPlaceholder: "எடுத்துக்காட்டாக, கொழும்பு பல்கலைக்கழகம்",
+  onboardingAdultPurposeLegend: "Learnora-ஐ நீங்கள் எப்படிப் பயன்படுத்துவீர்கள்?",
+  onboardingAdultPurposeLabels: {
+    parent_guardian: "பெற்றோர் அல்லது பாதுகாவலர்",
+    teacher_tutor: "ஆசிரியர் அல்லது பயிற்சியாளர்",
+    self_learner: "நானே கற்றுக்கொள்கிறேன்",
+    professional: "வேலை செய்யும் நிபுணர்",
+    other: "வேறு ஏதாவது",
+  },
+  onboardingSelectPlaceholder: "தேர்ந்தெடுக்கவும்…",
+  onboardingOptional: "விருப்பத்தேர்வு",
+  onboardingPrivacyTitle: "உங்கள் தனியுரிமை",
+  onboardingPrivacyAge: "உங்கள் வயது தனிப்பட்டது; யாருக்கும் காட்டப்படாது.",
+  onboardingPrivacyVisibility: "உங்கள் பெயர், தரம், நிலை ஆகியவை உள்நுழைந்த பயனர்களுக்கு மட்டுமே தெரியும்.",
+  onboardingPrivacyEdit: "இந்தப் பதில்களை எப்போது வேண்டுமானாலும் மாற்றலாம்.",
+  onboardingConsentLabel: "என் பதில்கள் எவ்வாறு பயன்படுத்தப்படுகின்றன என்பதை நான் புரிந்துகொண்டேன்.",
+  onboardingSubmit: "தொடரவும்",
+  onboardingSubmitEdit: "மாற்றங்களைச் சேமி",
+  onboardingSubmitting: "சற்று காத்திருக்கவும்…",
+  onboardingWarningSchoolAge: "உங்கள் வயதையும் தரத்தையும் மீண்டும் சரிபார்க்கவும்.",
+  onboardingWarningUniversityAge: "உங்கள் வயதையும் படிப்பு ஆண்டையும் மீண்டும் சரிபார்க்கவும்.",
+  onboardingErrorAgeRequired: "உங்கள் வயதை உள்ளிடவும்.",
+  onboardingErrorAgeRange: "வயது 10 முதல் 99 வரையிலான முழு எண்ணாக இருக்க வேண்டும்.",
+  onboardingErrorUserType: "உங்களைச் சிறப்பாக விவரிக்கும் தேர்வைத் தேர்ந்தெடுக்கவும்.",
+  onboardingErrorGrade: "உங்கள் தரத்தைத் தேர்ந்தெடுக்கவும்.",
+  onboardingErrorStream: "உங்கள் உயர்தரப் பாடப்பிரிவைத் தேர்ந்தெடுக்கவும்.",
+  onboardingErrorYear: "உங்கள் படிப்பு ஆண்டைத் தேர்ந்தெடுக்கவும்.",
+  onboardingErrorField: "உங்கள் படிப்புத் துறையைத் தேர்ந்தெடுக்கவும்.",
+  onboardingErrorFieldOtherRequired: "உங்கள் படிப்புத் துறையை விவரிக்கவும்.",
+  onboardingErrorFieldOtherLength: "80 எழுத்துகளுக்கு மிகாமல் பயன்படுத்தவும்.",
+  onboardingErrorInstitutionLength: "100 எழுத்துகளுக்கு மிகாமல் பயன்படுத்தவும்.",
+  onboardingErrorAdultPurpose: "Learnora-ஐ நீங்கள் எப்படிப் பயன்படுத்துவீர்கள் என்பதைத் தேர்ந்தெடுக்கவும்.",
+  onboardingErrorConsent: "தொடர்வதற்கு பெட்டியைக் குறிக்கவும்.",
+  onboardingErrorSubmit: "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும்.",
 };
 
 export const MESSAGES: Record<Locale, Messages> = { en, si, ta };

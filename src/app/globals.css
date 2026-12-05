@@ -49,13 +49,20 @@
 }
 
 .brand-dark,
+.book-dark,
 .children-papers-dark {
   display: none !important;
 }
 
-[data-theme="dark"] .brand-light {
+[data-theme="dark"] .brand-light,
+[data-theme="dark"] .book-light {
   display: none !important;
 }
+
+[data-theme="dark"] .book-dark {
+  display: block !important;
+}
+
 
 [data-theme="dark"] .brand-dark {
   display: block !important;

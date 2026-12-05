@@ -31,6 +31,7 @@ export function HomeHeadline() {
       <span className="font-sans font-bold">worth </span>
       <AnimatedBook
         src="/redbook_hand.svg"
+        darkSrc="/redbook_hand_darkmod.svg"
         width={118}
         height={127}
         className="h-[0.9em] w-auto shrink-0"

@@ -46,6 +46,8 @@ audit-report.json
 
 # AI tooling
 .qodo/
+.cursor/
+.vscode/
 
 # firebase
 .firebase/

@@ -14,7 +14,7 @@ export function FaqSection() {
 
       <div className="mt-6 divide-y divide-line border-y border-line">
         {t.faq.map((faq, index) => (
-          <details key={faq.question} className="group" open={index === 0}>
+          <details key={faq.question} className="group">
             <summary className="flex cursor-pointer list-none items-center gap-3 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-4">
               <span className="font-mono text-xs text-muted">{String(index + 1).padStart(2, "0")}</span>
               <span className="flex-1 text-base font-semibold sm:text-lg">{faq.question}</span>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { HomeHeadline } from "@/components/home-headline";
 import { LanguageSwitch } from "@/components/language-switch";
 import { LearningQuote } from "@/components/learning-quote";
-import { LearnoraMark } from "@/components/learnora-mark";
 import { NoteLibrary } from "@/components/note-library";
 import { FaqSection } from "@/components/faq-section";
 
@@ -15,7 +15,27 @@ export default function HomePage() {
     <div>
       <LanguageSwitch />
       <section className="border-b border-line pt-14 pb-8 md:pt-0 sm:pb-10">
-        <LearnoraMark variant="lockup" animate className="h-16 sm:h-20" />
+        <div className="inline-flex items-center gap-3 sm:gap-4">
+          <Image
+            src="/Learnora%20_%20Living%20lampnew.gif"
+            alt=""
+            aria-hidden="true"
+            width={282}
+            height={322}
+            unoptimized
+            className="brand-light h-16 w-auto shrink-0 object-contain sm:h-20"
+          />
+          <Image
+            src="/Learnora%20_%20Living%20lamp%20%C2%B7%20Dark%20modenew.gif"
+            alt=""
+            aria-hidden="true"
+            width={600}
+            height={600}
+            unoptimized
+            className="brand-dark h-[4.75rem] w-auto shrink-0 object-contain sm:h-[5.75rem]"
+          />
+          <span className="font-sans text-4xl font-medium tracking-tight text-ink sm:text-5xl">Learnora</span>
+        </div>
         <HomeHeadline />
         <div className="mt-7">
           <LearningQuote />

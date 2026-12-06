@@ -54,6 +54,7 @@ type AiUsage = Record<string, { day: string; suggests: number; quizzes: number; 
 const BUCKET = "note-files";
 const INDEX = "notes.json";
 const RATINGS = "ratings.json";
+const SAVED_NOTES = "saved-notes.json";
 
 let ready: Promise<void> | null = null;
 let writeChain: Promise<void> = Promise.resolve();
@@ -135,6 +136,7 @@ async function writeNotes(notes: StoredNote[]) {
 }
 
 type RatingRow = { noteId: string; userId: string; score: number };
+type SavedNoteRow = { noteId: string; userId: string; savedAt: string };
 
 async function readRatings() {
   const ratings = await readJsonFile<RatingRow[]>(RATINGS, []);
@@ -143,6 +145,15 @@ async function readRatings() {
 
 async function writeRatings(ratings: RatingRow[]) {
   await writeJsonFile(RATINGS, ratings);
+}
+
+async function readSavedNoteRows() {
+  const rows = await readJsonFile<SavedNoteRow[]>(SAVED_NOTES, []);
+  return Array.isArray(rows) ? rows : [];
+}
+
+async function writeSavedNoteRows(rows: SavedNoteRow[]) {
+  await writeJsonFile(SAVED_NOTES, rows);
 }
 
 function weightedScore(average: number, count: number) {
@@ -242,6 +253,48 @@ export async function listStoredNotes(view: "library" | "mine" | "pending" | "al
         ? { uploaderName: person?.name || "Student", uploaderEmail: person?.email || "" }
         : {}),
     };
+  });
+}
+
+export async function listStoredSavedNotes(userId: string) {
+  const [savedRows, notes, ratings] = await Promise.all([readSavedNoteRows(), readNotes(), readRatings()]);
+  const notesById = new Map(notes.map((note) => [note.id, note]));
+  return savedRows
+    .filter((saved) => saved.userId === userId && notesById.get(saved.noteId)?.status === "approved")
+    .sort((a, b) => b.savedAt.localeCompare(a.savedAt))
+    .flatMap((saved) => {
+      const note = notesById.get(saved.noteId);
+      if (!note || note.status !== "approved") return [];
+      return [{
+        ...clientNote(note),
+        myRating: ratings.find((rating) => rating.noteId === note.id && rating.userId === userId)?.score ?? null,
+      }];
+    });
+}
+
+export async function saveStoredNote(userId: string, noteId: string) {
+  return locked(async () => {
+    const notes = await readNotes();
+    const note = notes.find((item) => item.id === noteId);
+    if (!note || note.status !== "approved") {
+      throw Object.assign(new Error("This approved note is no longer available."), { status: 404 });
+    }
+
+    const savedRows = await readSavedNoteRows();
+    if (!savedRows.some((saved) => saved.userId === userId && saved.noteId === noteId)) {
+      savedRows.push({ userId, noteId, savedAt: new Date().toISOString() });
+      await writeSavedNoteRows(savedRows);
+    }
+    return { noteId, saved: true };
+  });
+}
+
+export async function unsaveStoredNote(userId: string, noteId: string) {
+  return locked(async () => {
+    const savedRows = await readSavedNoteRows();
+    const nextRows = savedRows.filter((saved) => saved.userId !== userId || saved.noteId !== noteId);
+    if (nextRows.length !== savedRows.length) await writeSavedNoteRows(nextRows);
+    return { noteId, saved: false };
   });
 }
 

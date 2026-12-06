@@ -8,7 +8,7 @@ import { useLanguage } from "@/components/language-provider";
 import { subjectLabel } from "@/lib/messages";
 import { SUBJECTS } from "@/lib/constants";
 import { formatFirebaseError } from "@/lib/errors";
-import { listApprovedNotes, type LibraryNote } from "@/lib/notes";
+import { listApprovedNotes, listSavedNotes, type LibraryNote } from "@/lib/notes";
 
 const INITIAL_VISIBLE_NOTES = 6;
 const LOAD_MORE_NOTES = 18;
@@ -23,6 +23,11 @@ export function NoteLibrary() {
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_NOTES);
   const [loading, setLoading] = useState(configured);
   const [error, setError] = useState<string | null>(null);
+  const [savedResult, setSavedResult] = useState<{
+    uid: string;
+    ids: string[];
+    error: string | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!configured) return;
@@ -41,6 +46,22 @@ export function NoteLibrary() {
       cancelled = true;
     };
   }, [configured, user]);
+
+  useEffect(() => {
+    if (!user) return;
+    const uid = user.uid;
+    let cancelled = false;
+    void listSavedNotes()
+      .then((savedNotes) => {
+        if (!cancelled) setSavedResult({ uid, ids: savedNotes.map((note) => note.id), error: null });
+      })
+      .catch((loadError: unknown) => {
+        if (!cancelled) setSavedResult({ uid, ids: [], error: formatFirebaseError(loadError) });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   const visible = useMemo(() => {
     const needle = tag.trim().toLowerCase();
@@ -64,7 +85,23 @@ export function NoteLibrary() {
       });
   }, [notes, sort, subject, tag]);
 
+  function handleSavedChange(noteId: string, isSaved: boolean) {
+    if (!user) return;
+    setSavedResult((current) => {
+      const currentIds = current?.uid === user.uid ? current.ids : [];
+      const ids = isSaved
+        ? Array.from(new Set([...currentIds, noteId]))
+        : currentIds.filter((id) => id !== noteId);
+      return { uid: user.uid, ids, error: null };
+    });
+  }
+
   if (!configured) return <SetupPanel />;
+
+  const savedForUser = user && savedResult?.uid === user.uid ? savedResult : null;
+  const savedIds = savedForUser?.ids ?? [];
+  const savedError = savedForUser?.error ?? null;
+  const savedLoading = Boolean(user) && !savedForUser;
 
   return (
     <div>
@@ -122,6 +159,11 @@ export function NoteLibrary() {
       </p>
 
       {error ? <p className="mt-4 rounded-2xl bg-clay/10 px-4 py-3 text-sm text-clay">{error}</p> : null}
+      {savedError ? (
+        <p role="alert" className="mt-4 rounded-2xl bg-clay/10 px-4 py-3 text-sm text-clay">
+          Could not load your saved-note status: {savedError}
+        </p>
+      ) : null}
 
       {!loading && !error && visible.length === 0 ? (
         <div className="mt-6 rounded-lg border border-dashed border-line bg-card px-6 py-12 text-center">
@@ -132,7 +174,13 @@ export function NoteLibrary() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visible.slice(0, visibleCount).map((note) => (
-          <NoteCard key={note.id} note={note} />
+          <NoteCard
+            key={note.id}
+            note={note}
+            isSaved={savedIds.includes(note.id)}
+            saveStatusLoading={savedLoading}
+            onSavedChange={handleSavedChange}
+          />
         ))}
       </div>
 

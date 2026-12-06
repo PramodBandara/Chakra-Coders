@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Moon, Sun, UserRound } from "lucide-react";
+import { Menu, Moon, Sun, UserRound, X } from "lucide-react";
 import { LearnoraMark } from "@/components/learnora-mark";
 import { useAuth } from "@/components/auth-provider";
 import { useLanguage } from "@/components/language-provider";
@@ -13,12 +13,14 @@ import { isStaffRole } from "@/lib/constants";
 import { formatFirebaseError } from "@/lib/errors";
 import type { User } from "firebase/auth";
 
-type NavIconName = "library" | "upload" | "dashboard" | "review";
+type NavIconName = "library" | "upload" | "dashboard" | "achievements" | "saved" | "review";
 
-const links: { href: string; label: "library" | "upload" | "dashboard" | "review"; icon: NavIconName; signedIn?: boolean; staff?: boolean }[] = [
+const links: { href: string; label: "library" | "upload" | "dashboard" | "achievements" | "savedNotes" | "review"; icon: NavIconName; signedIn?: boolean; staff?: boolean }[] = [
   { href: "/", label: "library", icon: "library" },
   { href: "/upload", label: "upload", icon: "upload", signedIn: true },
   { href: "/dashboard", label: "dashboard", icon: "dashboard", signedIn: true },
+  { href: "/achievements", label: "achievements", icon: "achievements", signedIn: true },
+  { href: "/saved-notes", label: "savedNotes", icon: "saved", signedIn: true },
   { href: "/admin", label: "review", icon: "review", staff: true },
 ];
 
@@ -54,6 +56,19 @@ function NavIcon({ name }: { name: NavIconName | "sign-out" }) {
           <rect width="7" height="7" x="14" y="3" rx="1" />
           <rect width="7" height="7" x="14" y="14" rx="1" />
           <rect width="7" height="7" x="3" y="14" rx="1" />
+        </>
+      )}
+      {name === "achievements" && (
+        <>
+          <path d="m12 3 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7Z" />
+          <path d="M7 19h10" />
+          <path d="M9 22h6" />
+        </>
+      )}
+      {name === "saved" && (
+        <>
+          <path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4Z" />
+          <path d="M9 7h6" />
         </>
       )}
       {name === "review" && (
@@ -204,6 +219,9 @@ export function SiteHeader() {
   const { t } = useLanguage();
   const [pendingMobileHref, setPendingMobileHref] = useState<string | null>(null);
   const [mobileAuthError, setMobileAuthError] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileHeaderRef = useRef<HTMLElement>(null);
+  const mobileDrawerRef = useRef<HTMLElement>(null);
   const signedIn = Boolean(user);
   const visible = links.filter((link) => {
     if (link.staff) return isStaffRole(role);
@@ -215,7 +233,33 @@ export function SiteHeader() {
       ? links.filter((link) => link.href === "/" || link.href === "/upload" || link.href === "/dashboard")
       : visible;
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    function closeOnOutsideClick(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !mobileHeaderRef.current?.contains(event.target) &&
+        !mobileDrawerRef.current?.contains(event.target)
+      ) {
+        setMobileMenuOpen(false);
+      }
+    }
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
+
   function signInAndNavigate(href: string) {
+    setMobileMenuOpen(false);
     setPendingMobileHref(href);
     setMobileAuthError(null);
     void signInWithGoogle()
@@ -279,59 +323,110 @@ export function SiteHeader() {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 backdrop-blur md:hidden">
+      <header
+        ref={mobileHeaderRef}
+        className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 backdrop-blur md:hidden"
+      >
         <Link href="/" className="flex items-center" aria-label="Learnora">
           <LearnoraMark variant="lockup" className="h-8" />
         </Link>
         <div className="flex items-center gap-2">
           {account(false)}
           <ThemeToggle />
+          <button
+            type="button"
+            className="btn btn-quiet h-9 w-9 p-0"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-primary-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            {mobileMenuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
+          </button>
         </div>
       </header>
 
-      <nav
-        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-line bg-paper md:hidden"
-        style={{ gridTemplateColumns: `repeat(${mobileVisible.length}, minmax(0, 1fr))` }}
-        aria-label="Primary"
+      <div
+        className={`fixed inset-0 z-40 md:hidden ${
+          mobileMenuOpen ? "visible" : "pointer-events-none invisible"
+        }`}
+        aria-hidden={!mobileMenuOpen}
       >
-        {mobileVisible.map((link) => {
-          const active = pathname === link.href;
-          const guestAction = !signedIn && !loading && link.href !== "/";
-          const className = `flex flex-col items-center gap-1 px-2 py-2 text-[11px] ${active ? "font-medium text-ink" : "text-muted"}`;
-          if (guestAction) {
-            return (
+        <button
+          type="button"
+          className={`absolute inset-0 bg-black/35 transition-opacity duration-200 motion-reduce:transition-none ${
+            mobileMenuOpen ? "opacity-100" : "opacity-0"
+          }`}
+          aria-label="Close navigation menu"
+          tabIndex={mobileMenuOpen ? 0 : -1}
+          onClick={() => setMobileMenuOpen(false)}
+        />
+        <div className="absolute inset-y-0 right-0 w-[min(22rem,88vw)] overflow-hidden shadow-xl">
+          <nav
+            ref={mobileDrawerRef}
+            id="mobile-primary-navigation"
+            className={`h-full w-full overflow-y-auto border-l border-line bg-paper transition-transform duration-300 ease-out motion-reduce:transition-none ${
+              mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+            aria-label="Primary"
+          >
+            <div className="flex items-center justify-between border-b border-line px-5 py-5">
+              <p className="text-sm font-semibold tracking-wide text-ink">Menu</p>
               <button
-                key={link.href}
                 type="button"
-                aria-label={`Sign in to open ${link.label.toLowerCase()}`}
-                className={className}
-                disabled={pendingMobileHref !== null}
-                onClick={() => signInAndNavigate(link.href)}
+                className="btn btn-quiet h-9 w-9 p-0"
+                aria-label="Close navigation menu"
+                onClick={() => setMobileMenuOpen(false)}
               >
-                <span className={`grid h-6 w-6 place-items-center rounded ${active ? "bg-active" : ""}`}>
-                  <NavIcon name={link.icon} />
-                </span>
-                {pendingMobileHref === link.href ? "Opening…" : t[link.label]}
+                <X aria-hidden="true" className="size-5" />
               </button>
-            );
-          }
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={active ? "page" : undefined}
-              className={className}
-            >
-              <span className={`grid h-6 w-6 place-items-center rounded ${active ? "bg-active" : ""}`}>
-                <NavIcon name={link.icon} />
-              </span>
-              {t[link.label]}
-            </Link>
-          );
-        })}
-      </nav>
+            </div>
+            <div className="flex flex-col gap-2 p-4">
+              {mobileVisible.map((link) => {
+                const active = pathname === link.href;
+                const guestAction = !signedIn && !loading && link.href !== "/";
+                const className = `flex min-h-14 w-full items-center gap-4 rounded-xl px-4 py-3 text-left text-sm ${
+                  active ? "bg-active font-medium text-ink" : "text-ink/80 hover:bg-active"
+                }`;
+                if (guestAction) {
+                  return (
+                    <button
+                      key={link.href}
+                      type="button"
+                      aria-label={`Sign in to open ${t[link.label]}`}
+                      className={className}
+                      disabled={pendingMobileHref !== null}
+                      onClick={() => signInAndNavigate(link.href)}
+                    >
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card">
+                        <NavIcon name={link.icon} />
+                      </span>
+                      <span>{pendingMobileHref === link.href ? "Opening…" : t[link.label]}</span>
+                    </button>
+                  );
+                }
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={className}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card">
+                      <NavIcon name={link.icon} />
+                    </span>
+                    <span>{t[link.label]}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+      </div>
+
       {mobileAuthError ? (
-        <p role="alert" className="fixed inset-x-4 bottom-16 z-30 rounded-md bg-card px-3 py-2 text-sm text-clay shadow-md md:hidden">
+        <p role="alert" className="fixed inset-x-4 bottom-4 z-30 rounded-md bg-card px-3 py-2 text-sm text-clay shadow-md md:hidden">
           {mobileAuthError}
         </p>
       ) : null}

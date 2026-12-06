@@ -7,7 +7,7 @@ import gsap from "gsap";
 const assets = {
   mark: {
     light: "/learnora_logo.svg",
-    dark: "/learnora_logo_darkmod.svg",
+    dark: "/learnora_logo.svg",
     width: 142,
     height: 152,
   },

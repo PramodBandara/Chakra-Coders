@@ -24,6 +24,12 @@ type Messages = {
   library: string;
   upload: string;
   dashboard: string;
+  achievements: string;
+  savedNotes: string;
+  saveNote: string;
+  removeSavedNote: string;
+  savingNote: string;
+  signInToSave: string;
   review: string;
   signIn: string;
   signOut: string;
@@ -116,6 +122,12 @@ const en: Messages = {
   library: "Library",
   upload: "Upload",
   dashboard: "Dashboard",
+  achievements: "Achievements",
+  savedNotes: "Saved notes",
+  saveNote: "Save note",
+  removeSavedNote: "Remove saved note",
+  savingNote: "Saving…",
+  signInToSave: "Sign in to save",
   review: "Review",
   signIn: "Sign in",
   signOut: "Sign out",
@@ -267,6 +279,12 @@ const si: Messages = {
   library: "පුස්තකාලය",
   upload: "උඩුගත කරන්න",
   dashboard: "පාලක පුවරුව",
+  achievements: "ජයග්‍රහණ",
+  savedNotes: "සුරැකි සටහන්",
+  saveNote: "සටහන සුරකින්න",
+  removeSavedNote: "සුරැකි සටහන ඉවත් කරන්න",
+  savingNote: "සුරකිමින්…",
+  signInToSave: "සුරැකීමට පිවිසෙන්න",
   review: "සමාලෝචනය",
   signIn: "ඇතුළු වන්න",
   signOut: "ඉවත් වන්න",
@@ -417,6 +435,12 @@ const ta: Messages = {
   library: "நூலகம்",
   upload: "பதிவேற்று",
   dashboard: "கட்டுப்பாட்டுப் பலகை",
+  achievements: "சாதனைகள்",
+  savedNotes: "சேமித்த குறிப்புகள்",
+  saveNote: "குறிப்பைச் சேமி",
+  removeSavedNote: "சேமித்த குறிப்பை அகற்று",
+  savingNote: "சேமிக்கப்படுகிறது…",
+  signInToSave: "சேமிக்க உள்நுழைக",
   review: "மதிப்பாய்வு",
   signIn: "உள்நுழை",
   signOut: "வெளியேறு",

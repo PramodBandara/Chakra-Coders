@@ -55,6 +55,34 @@ export async function listMyNotes(_uid: string) {
   return (body.notes ?? []).map(revive);
 }
 
+export async function listSavedNotes() {
+  const response = await fetch("/api/saved-notes", { headers: await authHeader(true), cache: "no-store" });
+  const body = await readJson<{ notes?: Array<DatedNote & { myRating?: number | null }> }>(response);
+  if (!response.ok) throw new Error(body.error || "Could not load your saved notes.");
+  return (body.notes ?? []).map((note) => ({
+    ...revive(note),
+    myRating: typeof note.myRating === "number" ? note.myRating : null,
+  }));
+}
+
+async function updateSavedNote(noteId: string, method: "POST" | "DELETE") {
+  const response = await fetch("/api/saved-notes", {
+    method,
+    headers: { ...(await authHeader(true)), "Content-Type": "application/json" },
+    body: JSON.stringify({ noteId }),
+  });
+  const body = await readJson<Record<string, never>>(response);
+  if (!response.ok) throw new Error(body.error || "Could not update your saved notes.");
+}
+
+export async function saveNote(noteId: string) {
+  await updateSavedNote(noteId, "POST");
+}
+
+export async function unsaveNote(noteId: string) {
+  await updateSavedNote(noteId, "DELETE");
+}
+
 export async function listAllNotes() {
   const response = await fetch("/api/notes?view=all", { headers: await authHeader(true), cache: "no-store" });
   const body = await readJson<{ notes?: Array<DatedNote & { uploaderName?: string; uploaderEmail?: string }> }>(response);

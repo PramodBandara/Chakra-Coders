@@ -5,6 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { LanguageProvider } from "@/components/language-provider";
 import { OnboardingGate } from "@/components/onboarding-gate";
+import { SiteLoadingScreen } from "@/components/site-loading-screen";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -54,13 +55,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script
+          id="strip-extension-attrs"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var ATTR="bis_skin_checked";function strip(el){if(el&&el.removeAttribute&&el.hasAttribute&&el.hasAttribute(ATTR))el.removeAttribute(ATTR)}function sweep(root){strip(root);if(!root||!root.querySelectorAll)return;var found=root.querySelectorAll("["+ATTR+"]");for(var i=0;i<found.length;i++)strip(found[i])}try{new MutationObserver(function(list){for(var i=0;i<list.length;i++){var m=list[i];if(m.type==="attributes")strip(m.target);var nodes=m.addedNodes;if(!nodes)continue;for(var j=0;j<nodes.length;j++){if(nodes[j].nodeType===1)sweep(nodes[j])}}}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:[ATTR]})}catch(e){}})();`,
+          }}
+        />
+        <script
           id="theme-init"
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var theme=localStorage.getItem("theme");if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme;var language=localStorage.getItem("language");if(language==="si"||language==="ta"||language==="en")document.documentElement.lang=language}catch(e){}})()`,
           }}
         />
       </head>
-      <body className="min-h-dvh bg-paper">
+      <body className="min-h-dvh bg-paper" suppressHydrationWarning>
+        <SiteLoadingScreen />
         <LanguageProvider>
         <AuthProvider>
           {/* usePathname() in the gate must sit behind a Suspense boundary (cacheComponents) */}
@@ -70,7 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <div className="hidden h-dvh w-[4.75rem] shrink-0 border-r border-line bg-sidebar md:flex lg:w-60" />
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                   <div className="h-14 border-b border-line bg-paper md:hidden" />
-                  <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10 lg:px-10 lg:py-10" />
+                  <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-8 sm:px-6 md:pb-10 lg:px-10 lg:py-10" />
                 </div>
               </div>
             }
@@ -85,7 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <SiteHeader />
                 </Suspense>
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                  <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10 lg:px-10 lg:py-10">
+                  <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-8 sm:px-6 md:pb-10 lg:px-10 lg:py-10">
                     {children}
                   </main>
                   <Suspense fallback={null}>

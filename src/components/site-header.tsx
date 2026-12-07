@@ -366,7 +366,7 @@ export function SiteHeader() {
             ref={mobileDrawerRef}
             id="mobile-primary-navigation"
             className={`h-full w-full overflow-y-auto border-l border-line bg-paper transition-transform duration-300 ease-out motion-reduce:transition-none ${
-              mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+              mobileMenuOpen ? "translate-x-0" : "translate-x-full"
             }`}
             aria-label="Primary"
           >

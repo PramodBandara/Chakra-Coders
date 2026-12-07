@@ -6,7 +6,12 @@ import { ArrowUpRight } from "lucide-react";
 import { LearnoraMark } from "@/components/learnora-mark";
 import { ADMIN_EMAIL } from "@/lib/access";
 
-const team = ["Pramod", "Supun", "Dulara", "Senuk"];
+const team = [
+  { name: "Pramod", href: "https://www.linkedin.com/in/manthreekoralegedarapramodbandara" },
+  { name: "Supun", href: "https://www.linkedin.com/in/supunronline" },
+  { name: "Dulara", href: "https://www.linkedin.com/in/dulara-vithanage-5b6522344" },
+  { name: "Senuk", href: "https://www.linkedin.com/in/senuk-bindusara" },
+];
 
 export function SiteFooter() {
   const pathname = usePathname();
@@ -22,10 +27,17 @@ export function SiteFooter() {
               Meet Our Team
             </h2>
             <ul className="space-y-1 text-sm text-ink/80">
-              {team.map((name) => (
-                <li key={name} className="flex items-center gap-0.5">
-                  {name}
-                  <ArrowUpRight aria-hidden="true" className="size-3" />
+              {team.map(({ name, href }) => (
+                <li key={name}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-0.5 hover:text-ink"
+                  >
+                    {name}
+                    <ArrowUpRight aria-hidden="true" className="size-3" />
+                  </a>
                 </li>
               ))}
             </ul>

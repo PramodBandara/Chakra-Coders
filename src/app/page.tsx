@@ -34,7 +34,7 @@ export default function HomePage() {
             unoptimized
             className="brand-dark h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20"
           />
-          <span className="font-sans text-4xl font-medium tracking-tight text-ink sm:text-5xl">Learnora</span>
+          <span className="-ml-6 font-sans text-4xl font-medium tracking-tight text-ink sm:text-5xl">Learnora</span>
         </div>
         <HomeHeadline />
         <div className="mt-7">

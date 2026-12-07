@@ -222,6 +222,9 @@ export function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileHeaderRef = useRef<HTMLElement>(null);
   const mobileDrawerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const drawerWasOpen = useRef(false);
   const signedIn = Boolean(user);
   const visible = links.filter((link) => {
     if (link.staff) return isStaffRole(role);
@@ -256,6 +259,12 @@ export function SiteHeader() {
       document.removeEventListener("pointerdown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    if (mobileMenuOpen) drawerCloseRef.current?.focus();
+    else if (drawerWasOpen.current) menuButtonRef.current?.focus();
+    drawerWasOpen.current = mobileMenuOpen;
   }, [mobileMenuOpen]);
 
   function signInAndNavigate(href: string) {
@@ -296,6 +305,7 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-label={t[link.label]}
                 aria-current={active ? "page" : undefined}
                 className={`flex items-center justify-center gap-2 rounded-md px-2 py-2 text-sm lg:justify-start lg:px-2 ${
                   active ? "bg-card font-medium text-ink shadow-sm" : "text-ink/80 hover:bg-card/80"
@@ -339,6 +349,7 @@ export function SiteHeader() {
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-primary-navigation"
+            ref={menuButtonRef}
             onClick={() => setMobileMenuOpen((open) => !open)}
           >
             {mobileMenuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
@@ -361,7 +372,12 @@ export function SiteHeader() {
           tabIndex={mobileMenuOpen ? 0 : -1}
           onClick={() => setMobileMenuOpen(false)}
         />
-        <div className="absolute inset-y-0 right-0 w-[min(22rem,88vw)] overflow-hidden shadow-xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="absolute inset-y-0 right-0 w-[min(22rem,88vw)] overflow-hidden shadow-xl"
+        >
           <nav
             ref={mobileDrawerRef}
             id="mobile-primary-navigation"
@@ -376,6 +392,7 @@ export function SiteHeader() {
                 type="button"
                 className="btn btn-quiet h-9 w-9 p-0"
                 aria-label="Close navigation menu"
+                ref={drawerCloseRef}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <X aria-hidden="true" className="size-5" />
@@ -393,7 +410,6 @@ export function SiteHeader() {
                     <button
                       key={link.href}
                       type="button"
-                      aria-label={`Sign in to open ${t[link.label]}`}
                       className={className}
                       disabled={pendingMobileHref !== null}
                       onClick={() => signInAndNavigate(link.href)}

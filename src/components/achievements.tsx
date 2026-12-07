@@ -71,8 +71,8 @@ export function Achievements() {
   if (!user) {
     return (
       <section className="rounded-2xl border border-[#e6d7b4] bg-gradient-to-br from-[#fff9ea] to-[#f3e5c7] p-6 text-[#332b20] sm:p-8">
-        <p className="text-sm font-semibold tracking-[0.18em] text-[#906522] uppercase">Your magical milestones</p>
-        <h1 className="mt-2 font-serif text-3xl sm:text-4xl">Achievements</h1>
+        <p className="text-sm font-semibold tracking-[0.18em] text-[#7d5a1a] uppercase">Your magical milestones</p>
+        <h1 className="mt-2 font-serif text-3xl text-[#332b20] sm:text-4xl">Achievements</h1>
         <p className="mt-3 max-w-xl text-sm leading-6 text-[#625640]">
           Sign in to discover how many notes you have shared and which badges you have earned.
         </p>

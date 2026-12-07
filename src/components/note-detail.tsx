@@ -105,7 +105,7 @@ export function NoteDetail({ id }: { id: string }) {
                   key={score}
                   type="button"
                   className={`h-9 w-9 rounded-md text-sm tabular-nums ${
-                    result?.myRating === score ? "bg-[#f5c518] font-semibold text-black" : "bg-[#f7f7f5] text-ink hover:bg-[#ececec]"
+                    result?.myRating === score ? "bg-[#f5c518] font-semibold text-black" : "bg-card text-ink hover:bg-active"
                   }`}
                   disabled={savingScore !== null}
                   onClick={() => void choose(score)}

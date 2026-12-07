@@ -23,7 +23,7 @@ export function KarmaBoard() {
   }, []);
 
   return (
-    <section className="rounded-lg border border-line bg-[#f7f7f5] p-4">
+    <section className="rounded-lg border border-line bg-card p-4">
       <h2 className="text-sm font-semibold">Karma</h2>
       <p className="mt-1 text-xs leading-5 text-muted">Accepted notes are worth 10. Each rating point adds to the author.</p>
       {leaders.length === 0 ? (

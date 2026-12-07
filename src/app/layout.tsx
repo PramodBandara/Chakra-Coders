@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Noto_Sans_Sinhala, Noto_Sans_Tamil, Source_Serif_4 } from "next/font/google";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { LanguageProvider } from "@/components/language-provider";
 import { OnboardingGate } from "@/components/onboarding-gate";
@@ -12,11 +12,6 @@ import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -39,8 +34,8 @@ const notoTamil = Noto_Sans_Tamil({
 
 export const metadata: Metadata = {
   title: {
-    default: "AL Notes",
-    template: "%s · AL Notes",
+    default: "Learnora",
+    template: "%s · Learnora",
   },
   description: "A moderated library of Advanced Level notes shared by students.",
 };
@@ -51,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} ${notoSinhala.variable} ${notoTamil.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${sourceSerif.variable} ${notoSinhala.variable} ${notoTamil.variable} h-full antialiased`}
     >
       <head>
         <script

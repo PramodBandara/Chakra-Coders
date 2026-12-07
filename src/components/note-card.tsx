@@ -84,9 +84,6 @@ export function NoteCard({
             ) : (
               <SignInButton label={t.signInToSave} className="btn btn-quiet px-2 text-xs" />
             )}
-            <Link href={`/notes/${note.id}`} className="text-sm font-medium text-pine hover:text-pine-dark">
-              {t.openNote}
-            </Link>
           </div>
         </div>
         {saveError ? <p role="alert" className="mt-2 text-xs text-clay">{saveError}</p> : null}

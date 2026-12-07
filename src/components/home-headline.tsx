@@ -17,9 +17,9 @@ export function HomeHeadline() {
   return (
     <h1
       aria-label={t.headlineAria}
-      className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[clamp(3rem,5.2vw,5rem)] leading-[0.88] tracking-[-0.065em] text-ink sm:gap-x-2"
+      className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-1 font-serif text-[clamp(3rem,5.2vw,5rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-ink sm:gap-x-2"
     >
-      <span className="font-serif font-semibold">Notes </span>
+      <span>Notes </span>
       <AnimatedBook
         src="/yello_book.svg"
         width={52}
@@ -28,7 +28,7 @@ export function HomeHeadline() {
         rotation={1.5}
         duration={2}
       />
-      <span className="font-sans font-bold">worth </span>
+      <span>worth </span>
       <AnimatedBook
         src="/redbook_hand.svg"
         darkSrc="/redbook_hand_darkmod.svg"
@@ -38,7 +38,7 @@ export function HomeHeadline() {
         rotation={-1}
         duration={2.6}
       />
-      <span className="font-sans font-bold">keeping</span>
+      <span>keeping</span>
     </h1>
   );
 }

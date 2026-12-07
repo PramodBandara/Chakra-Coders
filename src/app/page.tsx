@@ -13,9 +13,11 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div>
-      <LanguageSwitch />
-      <section className="border-b border-line pt-14 pb-8 md:pt-0 sm:pb-10">
-        <div className="inline-flex items-center gap-3 sm:gap-4">
+      <div className="flex justify-end pt-5 md:pt-6">
+        <LanguageSwitch />
+      </div>
+      <section className="border-b border-line pt-8 pb-8 sm:pt-10 sm:pb-10">
+        <div className="inline-flex items-center">
           <Image
             src="/Learnora%20_%20Living%20lampnew.gif"
             alt=""
@@ -34,7 +36,6 @@ export default function HomePage() {
             unoptimized
             className="brand-dark h-[4.75rem] w-auto shrink-0 object-contain sm:h-[5.75rem]"
           />
-          <span className="font-sans text-4xl font-medium tracking-tight text-ink sm:text-5xl">Learnora</span>
         </div>
         <HomeHeadline />
         <div className="mt-7">

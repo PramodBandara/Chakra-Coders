@@ -102,7 +102,7 @@ export function NoteDetail({ id }: { id: string }) {
           <p className="text-sm font-medium">Rate this note, 0–10</p>
           {canRate ? (
             <RatingSlider
-              value={draftScore ?? result?.myRating}
+              value={draftScore ?? result?.myRating ?? null}
               disabled={savingScore !== null}
               onDrag={setDraftScore}
               onCommit={(score) => {

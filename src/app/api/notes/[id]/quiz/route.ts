@@ -1,7 +1,8 @@
 import { MAX_AI_QUIZZES_PER_DAY } from "@/lib/constants";
 import { isGeminiConfigured, streamQuizFromNote } from "@/lib/gemini";
+import { isLocale, type Locale } from "@/lib/messages";
 import { accountFromRequest, canReadNote, jsonError } from "@/lib/note-access";
-import { consumeAiUse, readNoteBytes, readStoredNote, saveNoteQuiz } from "@/lib/note-store";
+import { consumeAiUse, readNoteBytes, readStoredNote, readStoredQuiz, saveNoteQuiz } from "@/lib/note-store";
 import type { QuizQuestion } from "@/lib/types";
 
 type Context = { params: Promise<{ id: string }> };
@@ -16,11 +17,17 @@ export async function POST(request: Request, context: Context) {
     if (!canReadNote(note, { uid: viewer.account.uid, role: viewer.person.role })) {
       return Response.json({ error: "This note is not public yet." }, { status: 403 });
     }
-    if (!isGeminiConfigured()) {
+    const body = (await request.json().catch(() => ({}))) as { language?: string; fresh?: boolean };
+    if (!isLocale(body.language)) {
+      return Response.json({ error: "Choose Sinhala, Tamil, or English." }, { status: 400 });
+    }
+    const language: Locale = body.language;
+    const saved = body.fresh ? null : await readStoredQuiz(id, language);
+    if (!saved && !isGeminiConfigured()) {
       return Response.json({ error: "Practice quizzes are not configured yet." }, { status: 503 });
     }
     const extracted = note.searchText?.trim() ?? "";
-    const file = extracted.length >= 80 ? null : await readNoteBytes(note);
+    const file = saved || extracted.length >= 80 ? null : await readNoteBytes(note);
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
@@ -29,9 +36,15 @@ export async function POST(request: Request, context: Context) {
         };
         const questions: QuizQuestion[] = [];
         try {
+          if (saved) {
+            for (const question of saved) send({ type: "question", question });
+            send({ type: "done" });
+            return;
+          }
           for await (const question of streamQuizFromNote({
             title: note.lessonName || `${note.subject} notes`,
             subject: note.subject,
+            language,
             source: extracted || note.description,
             bytes: file?.bytes,
             mime: file?.mime,
@@ -41,7 +54,7 @@ export async function POST(request: Request, context: Context) {
             send({ type: "question", question });
           }
           await consumeAiUse(viewer.account.uid, "quizzes", MAX_AI_QUIZZES_PER_DAY);
-          await saveNoteQuiz(id, questions);
+          await saveNoteQuiz(id, language, questions);
           send({ type: "done" });
         } catch (error) {
           if (!request.signal.aborted) {

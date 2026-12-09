@@ -209,11 +209,17 @@ export async function summarizeNote(noteId: string, language: "en" | "si" | "ta"
   return body.summary;
 }
 
-export async function streamQuiz(noteId: string, onQuestion: (question: QuizQuestion) => void, signal?: AbortSignal) {
+export async function streamQuiz(
+  noteId: string,
+  language: "en" | "si" | "ta",
+  onQuestion: (question: QuizQuestion) => void,
+  signal?: AbortSignal,
+  fresh = false,
+) {
   const response = await fetch(`/api/notes/${noteId}/quiz`, {
     method: "POST",
     headers: { ...(await authHeader(true)), "Content-Type": "application/json" },
-    body: JSON.stringify({ fresh: true }),
+    body: JSON.stringify({ language, fresh }),
     signal,
   });
   const type = response.headers.get("content-type") ?? "";

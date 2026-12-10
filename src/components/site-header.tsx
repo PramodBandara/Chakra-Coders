@@ -294,7 +294,7 @@ export function SiteHeader() {
   return (
     <>
       <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-sidebar md:flex md:w-[4.75rem] lg:w-60">
-        <Link href="/" className="flex items-center px-3 py-4 lg:px-4" aria-label="Learnora">
+        <Link href="/" className="flex items-center px-3 py-4 lg:px-4" aria-label="Learnora" transitionTypes={["nav-back"]}>
           <LearnoraMark variant="mark" className="h-9 lg:hidden" />
           <LearnoraMark variant="lockup" className="hidden h-11 lg:inline-grid" />
         </Link>
@@ -305,10 +305,11 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
+                transitionTypes={["nav-forward"]}
                 aria-label={t[link.label]}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center justify-center gap-2 rounded-md px-2 py-2 text-sm lg:justify-start lg:px-2 ${
-                  active ? "bg-card font-medium text-ink shadow-sm" : "text-ink/80 hover:bg-card/80"
+                className={`flex items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm transition-colors lg:justify-start lg:px-2 ${
+                  active ? "bg-card font-medium text-ink shadow-sm" : "text-ink/80 hover:bg-card/80 hover:text-ink"
                 }`}
               >
                 <NavIcon name={link.icon} />
@@ -337,7 +338,7 @@ export function SiteHeader() {
         ref={mobileHeaderRef}
         className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 backdrop-blur md:hidden"
       >
-        <Link href="/" className="flex items-center" aria-label="Learnora">
+        <Link href="/" className="flex items-center" aria-label="Learnora" transitionTypes={["nav-back"]}>
           <LearnoraMark variant="lockup" className="h-8" />
         </Link>
         <div className="flex items-center gap-2">
@@ -425,6 +426,7 @@ export function SiteHeader() {
                   <Link
                     key={link.href}
                     href={link.href}
+                    transitionTypes={["nav-forward"]}
                     aria-current={active ? "page" : undefined}
                     className={className}
                     onClick={() => setMobileMenuOpen(false)}

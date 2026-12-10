@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { NoteCard } from "@/components/note-card";
+import { PageHeader } from "@/components/page-header";
 import { SetupPanel } from "@/components/setup-panel";
 import { SignInButton } from "@/components/sign-in-button";
 import { useAuth } from "@/components/auth-provider";
@@ -49,26 +50,24 @@ export function SavedNotes() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium tracking-[0.16em] text-pine uppercase">Your collection</p>
-          <h1 className="mt-2 font-serif text-3xl tracking-tight sm:text-4xl">Saved notes</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-            Notes you save from the library are kept here for easy access.
-          </p>
-        </div>
-        <Link href="/" className="btn btn-primary">
-          Browse notes
-        </Link>
-      </div>
+      <PageHeader
+        eyebrow="Your collection"
+        title="Saved notes"
+        description="Notes you save from the library are kept here for easy access."
+        action={
+          <Link href="/" className="btn btn-primary" transitionTypes={["nav-back"]}>
+            Browse notes
+          </Link>
+        }
+      />
 
       {error ? <p role="alert" className="mt-5 text-sm text-clay">Could not load your saved notes: {error}</p> : null}
       {notesLoading ? <p className="mt-5 text-sm text-muted">Loading your saved notes…</p> : null}
       {!notesLoading && !error && notes.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-dashed border-line bg-card px-6 py-10 text-center">
+        <div className="empty-state mt-6">
           <h2 className="font-serif text-2xl">No saved notes yet</h2>
           <p className="mt-2 text-sm text-muted">Browse the library and select “Save note” on anything you want to keep.</p>
-          <Link href="/" className="btn btn-primary mt-5">
+          <Link href="/" className="btn btn-primary mt-5" transitionTypes={["nav-back"]}>
             Explore the library
           </Link>
         </div>

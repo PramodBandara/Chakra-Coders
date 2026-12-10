@@ -88,7 +88,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <SiteHeader />
                 </Suspense>
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                  <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-8 sm:px-6 md:pb-10 lg:px-10 lg:py-10">
+                  <main className="site-initial mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-8 sm:px-6 md:pb-10 lg:px-10 lg:py-10">
                     {children}
                   </main>
                   <Suspense fallback={null}>

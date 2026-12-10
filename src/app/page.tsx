@@ -26,7 +26,7 @@ export default function HomePage() {
             width={282}
             height={322}
             unoptimized
-            className="brand-light h-12 w-auto shrink-0 object-contain sm:h-14"
+            className="brand-light h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20"
           />
           <Image
             src="/Learnora%20_%20Living%20lamp%20%C2%B7%20Dark%20modenew.gif"
@@ -35,24 +35,9 @@ export default function HomePage() {
             width={600}
             height={600}
             unoptimized
-            className="brand-dark h-14 w-auto shrink-0 object-contain sm:h-16"
+            className="brand-dark h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20"
           />
-          <Image
-            src="/learnora_text.svg"
-            alt="Learnora"
-            width={242}
-            height={46}
-            unoptimized
-            className="brand-light h-8 w-auto shrink-0 sm:h-10"
-          />
-          <Image
-            src="/learnora_text_darkmod.svg"
-            alt=""
-            width={242}
-            height={46}
-            unoptimized
-            className="brand-dark h-8 w-auto shrink-0 sm:h-10"
-          />
+          <span className="-ml-6 font-sans text-4xl font-medium tracking-tight text-ink sm:text-5xl">Learnora</span>
         </div>
         <HomeHeadline />
         <div className="mt-6">

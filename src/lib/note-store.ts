@@ -2,6 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { MAX_UPLOADS_PER_DAY, PRIOR_SCORE, RATING_PRIOR_VOTES } from "@/lib/constants";
 import { listPeople } from "@/lib/directory";
 import type { VerifiedAccount } from "@/lib/firebase-token";
+import type { Locale } from "@/lib/messages";
 import type { AiFlag, Note, NoteFileType, NoteStatus, QuizQuestion } from "@/lib/types";
 import {
   contentTypeFor,
@@ -31,7 +32,8 @@ type StoredNote = {
   searchText?: string | null;
   aiFlags?: AiFlag[];
   quiz?: QuizQuestion[] | null;
-  summaries?: Partial<Record<"en" | "si" | "ta", string>>;
+  quizzes?: Partial<Record<Locale, QuizQuestion[]>>;
+  summaries?: Partial<Record<Locale, string>>;
   createdAt: string;
   updatedAt: string;
 };
@@ -404,6 +406,8 @@ export async function resubmitStoredNote(account: VerifiedAccount, noteId: strin
     note.searchText = null;
     note.aiFlags = [];
     note.quiz = null;
+    note.quizzes = {};
+    note.summaries = {};
     note.updatedAt = new Date().toISOString();
     await writeNotes(notes);
     return clientNote(note);
@@ -578,17 +582,21 @@ export async function patchNoteAi(
   });
 }
 
-export async function readStoredQuiz(noteId: string) {
+export async function readStoredQuiz(noteId: string, language: Locale) {
   const note = await readStoredNote(noteId);
-  return note?.quiz ?? null;
+  const saved = note?.quizzes?.[language];
+  if (Array.isArray(saved) && saved.length > 0) return saved;
+  if (language === "en" && Array.isArray(note?.quiz) && note.quiz.length > 0) return note.quiz;
+  return null;
 }
 
-export async function saveNoteQuiz(noteId: string, quiz: QuizQuestion[]) {
+export async function saveNoteQuiz(noteId: string, language: Locale, quiz: QuizQuestion[]) {
   await locked(async () => {
     const notes = await readNotes();
     const note = notes.find((item) => item.id === noteId);
     if (!note) throw new Error("This note is not in the library.");
-    note.quiz = quiz;
+    note.quizzes = { ...note.quizzes, [language]: quiz };
+    if (language === "en") note.quiz = quiz;
     note.updatedAt = new Date().toISOString();
     await writeNotes(notes);
   });

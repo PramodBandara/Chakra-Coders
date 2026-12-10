@@ -18,6 +18,7 @@ export function NoteDetail({ id }: { id: string }) {
   const [result, setResult] = useState<{ id: string; note: Note | null; myRating: number | null; reported: boolean; error: string | null } | null>(null);
   const [ratingError, setRatingError] = useState<string | null>(null);
   const [savingScore, setSavingScore] = useState<number | null>(null);
+  const [draftScore, setDraftScore] = useState<number | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState<string>(REPORT_REASONS[0]);
   const [reportDetail, setReportDetail] = useState("");
@@ -79,6 +80,7 @@ export function NoteDetail({ id }: { id: string }) {
       setRatingError(rateError instanceof Error ? rateError.message : "Could not save the rating.");
     } finally {
       setSavingScore(null);
+      setDraftScore(null);
     }
   }
 
@@ -99,21 +101,15 @@ export function NoteDetail({ id }: { id: string }) {
         <div className="mt-4">
           <p className="text-sm font-medium">Rate this note, 0–10</p>
           {canRate ? (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {Array.from({ length: 11 }, (_, score) => (
-                <button
-                  key={score}
-                  type="button"
-                  className={`h-9 w-9 rounded-md text-sm tabular-nums ${
-                    result?.myRating === score ? "bg-[#f5c518] font-semibold text-black" : "bg-card text-ink hover:bg-active"
-                  }`}
-                  disabled={savingScore !== null}
-                  onClick={() => void choose(score)}
-                >
-                  {score}
-                </button>
-              ))}
-            </div>
+            <RatingSlider
+              value={draftScore ?? result?.myRating ?? null}
+              disabled={savingScore !== null}
+              onDrag={setDraftScore}
+              onCommit={(score) => {
+                if (score === result?.myRating) setDraftScore(null);
+                else void choose(score);
+              }}
+            />
           ) : (
             <p className="mt-1 text-sm text-muted">Sign in to rate this note.</p>
           )}
@@ -209,5 +205,57 @@ export function NoteDetail({ id }: { id: string }) {
         )}
       </div>
     </article>
+  );
+}
+
+function RatingSlider({
+  value,
+  disabled,
+  onDrag,
+  onCommit,
+}: {
+  value: number | null;
+  disabled: boolean;
+  onDrag: (score: number) => void;
+  onCommit: (score: number) => void;
+}) {
+  const shown = value ?? 0;
+  const unset = value === null;
+
+  return (
+    <div className="mt-3 max-w-md">
+      <div className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-[#f5c518] text-sm font-semibold text-black tabular-nums">
+          {unset ? "–" : shown}
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={10}
+          step={1}
+          value={shown}
+          disabled={disabled}
+          aria-label="Rate this note from 0 to 10"
+          aria-valuemin={0}
+          aria-valuemax={10}
+          aria-valuenow={shown}
+          aria-valuetext={unset ? "Not rated" : `${shown} out of 10`}
+          className="rating-slider"
+          style={{ ["--rating" as string]: `${shown * 10}%` }}
+          onChange={(event) => onDrag(Number(event.target.value))}
+          onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+          onPointerUp={(event) => onCommit(Number(event.currentTarget.value))}
+          onKeyUp={(event) => {
+            if (event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End") {
+              onCommit(Number(event.currentTarget.value));
+            }
+          }}
+        />
+      </div>
+      <div className="mt-1 flex justify-between pl-[3.25rem] text-xs text-muted tabular-nums">
+        <span>0</span>
+        <span>10</span>
+      </div>
+    </div>
   );
 }

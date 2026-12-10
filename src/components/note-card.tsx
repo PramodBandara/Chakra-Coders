@@ -40,7 +40,28 @@ export function NoteCard({
 
   return (
     <article className="flex h-full flex-col rounded-lg border border-line bg-card p-5 shadow-[0_1px_0_rgba(28,23,18,0.04)]">
-      <p className={`text-xs font-medium tracking-wide text-pine ${locale === "en" ? "uppercase" : ""}`}>{subjectLabel(locale, note.subject)}</p>
+      <div className="flex items-start justify-between gap-3">
+        <p className={`text-xs font-medium tracking-wide text-pine ${locale === "en" ? "uppercase" : ""}`}>{subjectLabel(locale, note.subject)}</p>
+        {user ? (
+          <button
+            type="button"
+            className={`btn btn-quiet h-8 w-8 shrink-0 p-0 ${isSaved ? "text-pine" : ""}`}
+            aria-label={saving ? t.savingNote : isSaved ? t.removeSavedNote : t.saveNote}
+            aria-pressed={isSaved}
+            title={saving ? t.savingNote : isSaved ? t.removeSavedNote : t.saveNote}
+            disabled={saving || saveStatusLoading}
+            onClick={toggleSaved}
+          >
+            {isSaved ? <BookmarkCheck aria-hidden="true" className="size-4" /> : <Bookmark aria-hidden="true" className="size-4" />}
+          </button>
+        ) : (
+          <SignInButton
+            label={t.signInToSave}
+            className="btn btn-quiet h-8 w-8 shrink-0 p-0"
+            icon={<Bookmark aria-hidden="true" className="size-4" />}
+          />
+        )}
+      </div>
       <h2 className="mt-3 font-serif text-2xl leading-tight text-ink">
         <Link href={`/notes/${note.id}`} className="hover:text-pine">
           {title}
@@ -70,20 +91,9 @@ export function NoteCard({
               : t.undated}
           </p>
           <div className="flex items-center gap-2">
-            {user ? (
-              <button
-                type="button"
-                className={`btn btn-quiet px-2 text-xs ${isSaved ? "text-pine" : ""}`}
-                aria-pressed={isSaved}
-                disabled={saving || saveStatusLoading}
-                onClick={toggleSaved}
-              >
-                {isSaved ? <BookmarkCheck aria-hidden="true" className="size-4" /> : <Bookmark aria-hidden="true" className="size-4" />}
-                {saving ? t.savingNote : isSaved ? t.removeSavedNote : t.saveNote}
-              </button>
-            ) : (
-              <SignInButton label={t.signInToSave} className="btn btn-quiet px-2 text-xs" />
-            )}
+            <Link href={`/notes/${note.id}`} className="text-sm font-medium text-pine hover:text-pine-dark">
+              {t.openNote}
+            </Link>
           </div>
         </div>
         {saveError ? <p role="alert" className="mt-2 text-xs text-clay">{saveError}</p> : null}

@@ -1,18 +1,48 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { formatFirebaseError } from "@/lib/errors";
+import { LOCALES, type Locale } from "@/lib/messages";
 import { streamQuiz } from "@/lib/notes";
 import type { QuizQuestion } from "@/lib/types";
 
+const LABELS: Record<Locale, string> = {
+  en: "English",
+  si: "සිංහල",
+  ta: "தமிழ்",
+};
+
+const SCRIPT: Record<Locale, string> = {
+  en: "font-sans",
+  si: "[font-family:var(--font-sinhala),sans-serif]",
+  ta: "[font-family:var(--font-tamil),sans-serif]",
+};
+
 export function PracticeQuiz({ noteId, signedIn }: { noteId: string; signedIn: boolean }) {
+  const { locale } = useLanguage();
+  const [language, setLanguage] = useState<Locale>(locale);
   const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
   const [picks, setPicks] = useState<Array<number | null>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  async function load() {
+  useEffect(() => {
+    setLanguage(locale);
+  }, [locale]);
+
+  function chooseLanguage(next: Locale) {
+    if (next === language) return;
+    abortRef.current?.abort();
+    setLanguage(next);
+    setQuestions(null);
+    setPicks([]);
+    setError(null);
+    setLoading(false);
+  }
+
+  async function load(fresh: boolean) {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -23,11 +53,13 @@ export function PracticeQuiz({ noteId, signedIn }: { noteId: string; signedIn: b
     try {
       await streamQuiz(
         noteId,
+        language,
         (question) => {
           setQuestions((current) => [...(current ?? []), question]);
           setPicks((current) => [...current, null]);
         },
         controller.signal,
+        fresh,
       );
     } catch (loadError: unknown) {
       if (controller.signal.aborted) return;
@@ -47,19 +79,39 @@ export function PracticeQuiz({ noteId, signedIn }: { noteId: string; signedIn: b
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-serif text-2xl">Practice quiz</h2>
-          <p className="mt-1 text-sm text-muted">Questions appear one at a time while they are written. Check the file if an answer looks off.</p>
+          <p className="mt-1 text-sm text-muted">Choose a language. Questions appear one at a time while they are written.</p>
         </div>
         {signedIn && started ? (
-          <button type="button" className="btn btn-quiet" disabled={loading} onClick={() => void load()}>
+          <button type="button" className="btn btn-quiet" disabled={loading} onClick={() => void load(true)}>
             {loading ? "Writing…" : "New quiz"}
           </button>
         ) : null}
       </div>
 
+      <div role="group" aria-label="Quiz language" className="mt-4 inline-flex items-center rounded-full bg-sidebar p-1 ring-1 ring-line/80">
+        {LOCALES.map((item) => {
+          const active = item === language;
+          return (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={active}
+              disabled={loading}
+              className={`rounded-full px-3.5 py-1.5 text-sm leading-none outline-none transition ${SCRIPT[item]} ${
+                active ? "bg-action font-medium text-action-foreground" : "text-muted hover:text-ink"
+              }`}
+              onClick={() => chooseLanguage(item)}
+            >
+              {LABELS[item]}
+            </button>
+          );
+        })}
+      </div>
+
       {!signedIn ? <p className="mt-3 text-sm text-muted">Sign in to practice from this note.</p> : null}
 
       {signedIn && !started ? (
-        <button type="button" className="btn btn-primary mt-4" disabled={loading} onClick={() => void load()}>
+        <button type="button" className="btn btn-primary mt-4" disabled={loading} onClick={() => void load(false)}>
           Start quiz
         </button>
       ) : null}
@@ -67,9 +119,9 @@ export function PracticeQuiz({ noteId, signedIn }: { noteId: string; signedIn: b
       {error ? <p className="mt-3 text-sm text-clay">{error}</p> : null}
 
       {started ? (
-        <ol className="mt-4 grid gap-4">
+        <ol className={`mt-4 grid gap-4 ${SCRIPT[language]}`}>
           {questions.map((question, index) => (
-            <li key={`${index}-${question.prompt}`} className="quiz-question-in rounded-lg border border-line px-4 py-3">
+            <li key={`${language}-${index}-${question.prompt}`} className="quiz-question-in rounded-lg border border-line px-4 py-3">
               <p className="text-sm font-medium">
                 {index + 1}. {question.prompt}
               </p>

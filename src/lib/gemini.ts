@@ -230,6 +230,7 @@ export async function summarizeNote(input: {
 export async function quizFromNote(input: {
   title: string;
   subject: string;
+  language: keyof typeof SUMMARY_LANGUAGES;
   source?: string;
   bytes?: Uint8Array;
   mime?: string;
@@ -239,6 +240,7 @@ export async function quizFromNote(input: {
       text: [
         "Write a short practice quiz for a registered Advanced Level student.",
         `Subject: ${input.subject}. Title: ${input.title}.`,
+        `Write every prompt and every choice in ${SUMMARY_LANGUAGES[input.language]} only. Do not mix in another language.`,
         "Use only the attached note. Return JSON { questions: [{ prompt, choices, answer }] }.",
         "Provide 4 questions. Each question has exactly 4 choices. answer is the index of the correct choice, from 0 to 3.",
         "Do not include tricks that are not supported by the note.",
@@ -270,6 +272,7 @@ export async function quizFromNote(input: {
 export async function* streamQuizFromNote(input: {
   title: string;
   subject: string;
+  language: keyof typeof SUMMARY_LANGUAGES;
   source?: string;
   bytes?: Uint8Array;
   mime?: string;

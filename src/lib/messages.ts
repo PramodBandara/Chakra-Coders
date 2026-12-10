@@ -57,6 +57,7 @@ type Messages = {
   noNotesBody: string;
   noRatings: string;
   undated: string;
+  openNote: string;
   approvedNotes: (count: number) => string;
   sortedBy: (sort: "rating" | "date") => string;
   ratings: (count: number) => string;
@@ -156,6 +157,7 @@ const en: Messages = {
   noNotesBody: "Uploads stay private until an admin or moderator accepts them. The public library only shows approved notes.",
   noRatings: "No ratings yet",
   undated: "Undated",
+  openNote: "Open note",
   approvedNotes: (count) => `${count} approved ${count === 1 ? "note" : "notes"}`,
   sortedBy: (sort) => `Sorted by ${sort === "rating" ? "rating" : "date"}`,
   ratings: (count) => `${count} ${count === 1 ? "rating" : "ratings"}`,
@@ -314,6 +316,7 @@ const si: Messages = {
   noNotesBody: "පරිපාලකයෙකු හෝ මධ්‍යස්ථකරුවෙකු පිළිගන්නා තුරු උඩුගත කිරීම් පෞද්ගලිකව පවතී. පොදු පුස්තකාලයේ ඇත්තේ අනුමත සටහන් පමණි.",
   noRatings: "තවම ශ්‍රේණිගත කිරීම් නැත",
   undated: "දිනය නැත",
+  openNote: "සටහන විවෘත කරන්න",
   approvedNotes: (count) => `අනුමත සටහන් ${count}`,
   sortedBy: (sort) => (sort === "rating" ? "ශ්‍රේණිය අනුව පිළිවෙළ කර ඇත" : "දිනය අනුව පිළිවෙළ කර ඇත"),
   ratings: (count) => `ශ්‍රේණිගත කිරීම් ${count}`,
@@ -471,6 +474,7 @@ const ta: Messages = {
   noNotesBody: "நிர்வாகி அல்லது மதிப்பீட்டாளர் ஏற்கும் வரை பதிவேற்றங்கள் தனிப்பட்டவையாக இருக்கும். பொது நூலகத்தில் அங்கீகரிக்கப்பட்ட குறிப்புகளே தெரியும்.",
   noRatings: "இன்னும் மதிப்பீடுகள் இல்லை",
   undated: "தேதி இல்லை",
+  openNote: "குறிப்பைத் திற",
   approvedNotes: (count) => `${count} அங்கீகரிக்கப்பட்ட குறிப்புகள்`,
   sortedBy: (sort) => (sort === "rating" ? "மதிப்பீட்டின்படி வரிசைப்படுத்தப்பட்டது" : "தேதியின்படி வரிசைப்படுத்தப்பட்டது"),
   ratings: (count) => `${count} மதிப்பீடுகள்`,

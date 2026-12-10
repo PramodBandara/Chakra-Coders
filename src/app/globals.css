@@ -294,6 +294,8 @@ html[lang="ta"] body {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
 .rating-slider {
   -webkit-appearance: none;
   appearance: none;

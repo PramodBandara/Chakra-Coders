@@ -5,6 +5,7 @@ import { LanguageSwitch } from "@/components/language-switch";
 import { LearningQuote } from "@/components/learning-quote";
 import { NoteLibrary } from "@/components/note-library";
 import { FaqSection } from "@/components/faq-section";
+import { Reveal } from "@/components/reveal";
 
 export const metadata: Metadata = {
   title: "Learnora",
@@ -13,8 +14,10 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div>
-      <LanguageSwitch />
-      <section className="border-b border-line pt-14 pb-8 md:pt-0 sm:pb-10">
+      <div className="flex justify-end pt-5 md:pt-6">
+        <LanguageSwitch />
+      </div>
+      <section className="border-b border-line pt-6 pb-9 sm:pt-8 sm:pb-11">
         <div className="inline-flex items-center gap-3 sm:gap-4">
           <Image
             src="/Learnora%20_%20Living%20lampnew.gif"
@@ -37,14 +40,16 @@ export default function HomePage() {
           <span className="-ml-6 font-sans text-4xl font-medium tracking-tight text-ink sm:text-5xl">Learnora</span>
         </div>
         <HomeHeadline />
-        <div className="mt-7">
+        <div className="mt-6">
           <LearningQuote />
         </div>
       </section>
-      <div className="mt-8">
+      <Reveal className="mt-8">
         <NoteLibrary />
-      </div>
-      <FaqSection />
+      </Reveal>
+      <Reveal>
+        <FaqSection />
+      </Reveal>
     </div>
   );
 }

@@ -131,7 +131,7 @@ export function PracticeQuiz({ noteId, signedIn }: { noteId: string; signedIn: b
                   const revealed = picks[index] !== null;
                   const isAnswer = question.answer === choiceIndex;
                   const tone = !revealed
-                    ? "border-line hover:bg-[#f7f7f5]"
+                    ? "border-line hover:bg-active"
                     : isAnswer
                       ? "border-pine bg-pine/10"
                       : picked

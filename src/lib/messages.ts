@@ -55,13 +55,15 @@ type Messages = {
   loadingNotes: string;
   noNotesTitle: string;
   noNotesBody: string;
-  openNote: string;
   noRatings: string;
   undated: string;
+  openNote: string;
   approvedNotes: (count: number) => string;
   sortedBy: (sort: "rating" | "date") => string;
   ratings: (count: number) => string;
   faqTitle: string;
+  pauseQuotes: string;
+  playQuotes: string;
   faq: { question: string; answer: string; note?: string }[];
   onboardingIntro: string;
   onboardingAgeLabel: string;
@@ -153,13 +155,15 @@ const en: Messages = {
   loadingNotes: "Loading approved notes…",
   noNotesTitle: "No approved notes in this view.",
   noNotesBody: "Uploads stay private until an admin or moderator accepts them. The public library only shows approved notes.",
-  openNote: "Open note",
   noRatings: "No ratings yet",
   undated: "Undated",
+  openNote: "Open note",
   approvedNotes: (count) => `${count} approved ${count === 1 ? "note" : "notes"}`,
   sortedBy: (sort) => `Sorted by ${sort === "rating" ? "rating" : "date"}`,
   ratings: (count) => `${count} ${count === 1 ? "rating" : "ratings"}`,
   faqTitle: "Frequently Asked Questions",
+  pauseQuotes: "Pause quotes",
+  playQuotes: "Play quotes",
   faq: [
     {
       question: "What can I use this app for?",
@@ -169,7 +173,7 @@ const en: Messages = {
     {
       question: "Why are my uploaded notes not visible in the library?",
       answer: "All uploads go through moderator review first. They appear publicly only after they are approved.",
-      note: "If you don't add a clear description of notes, it won't be accepted by the admin. And don't upload blurry images.",
+      note: "Approval needs a clear description of the notes, and images should be sharp enough to read.",
     },
     {
       question: "What files can I upload and are there limits?",
@@ -310,13 +314,15 @@ const si: Messages = {
   loadingNotes: "අනුමත සටහන් පූරණය වෙමින්…",
   noNotesTitle: "මෙම දසුනේ අනුමත සටහන් නැත.",
   noNotesBody: "පරිපාලකයෙකු හෝ මධ්‍යස්ථකරුවෙකු පිළිගන්නා තුරු උඩුගත කිරීම් පෞද්ගලිකව පවතී. පොදු පුස්තකාලයේ ඇත්තේ අනුමත සටහන් පමණි.",
-  openNote: "සටහන විවෘත කරන්න",
   noRatings: "තවම ශ්‍රේණිගත කිරීම් නැත",
   undated: "දිනය නැත",
+  openNote: "සටහන විවෘත කරන්න",
   approvedNotes: (count) => `අනුමත සටහන් ${count}`,
   sortedBy: (sort) => (sort === "rating" ? "ශ්‍රේණිය අනුව පිළිවෙළ කර ඇත" : "දිනය අනුව පිළිවෙළ කර ඇත"),
   ratings: (count) => `ශ්‍රේණිගත කිරීම් ${count}`,
   faqTitle: "නිතර අසන ප්‍රශ්න",
+  pauseQuotes: "විරාම කරන්න",
+  playQuotes: "ආරම්භ කරන්න",
   faq: [
     {
       question: "මෙම යෙදුමෙන් මට කළ හැක්කේ කුමක්ද?",
@@ -326,7 +332,7 @@ const si: Messages = {
     {
       question: "මා උඩුගත කළ සටහන් පුස්තකාලයේ නොපෙනෙන්නේ ඇයි?",
       answer: "සියලු උඩුගත කිරීම් පළමුව මධ්‍යස්ථකරුවෙකුගේ සමාලෝචනයට යයි. ඒවා අනුමත වූ පසුව පමණක් ප්‍රසිද්ධව පෙනේ.",
-      note: "සටහන් පිළිබඳ පැහැදිලි විස්තරයක් එකතු නොකළහොත් පරිපාලකයා එය පිළිගන්නේ නැත. බොඳ වූ රූප උඩුගත නොකරන්න.",
+      note: "අනුමත කිරීමට සටහන් පිළිබඳ පැහැදිලි විස්තරයක් අවශ්‍යයි. රූප කියවිය හැකි තරම් පැහැදිලි විය යුතුය.",
     },
     {
       question: "මට උඩුගත කළ හැකි ගොනු මොනවාද, සීමා තිබේද?",
@@ -466,13 +472,15 @@ const ta: Messages = {
   loadingNotes: "அங்கீகரிக்கப்பட்ட குறிப்புகள் ஏற்றப்படுகின்றன…",
   noNotesTitle: "இந்தப் பார்வையில் அங்கீகரிக்கப்பட்ட குறிப்புகள் இல்லை.",
   noNotesBody: "நிர்வாகி அல்லது மதிப்பீட்டாளர் ஏற்கும் வரை பதிவேற்றங்கள் தனிப்பட்டவையாக இருக்கும். பொது நூலகத்தில் அங்கீகரிக்கப்பட்ட குறிப்புகளே தெரியும்.",
-  openNote: "குறிப்பைத் திற",
   noRatings: "இன்னும் மதிப்பீடுகள் இல்லை",
   undated: "தேதி இல்லை",
+  openNote: "குறிப்பைத் திற",
   approvedNotes: (count) => `${count} அங்கீகரிக்கப்பட்ட குறிப்புகள்`,
   sortedBy: (sort) => (sort === "rating" ? "மதிப்பீட்டின்படி வரிசைப்படுத்தப்பட்டது" : "தேதியின்படி வரிசைப்படுத்தப்பட்டது"),
   ratings: (count) => `${count} மதிப்பீடுகள்`,
   faqTitle: "அடிக்கடி கேட்கப்படும் கேள்விகள்",
+  pauseQuotes: "இடைநிறுத்து",
+  playQuotes: "இயக்கு",
   faq: [
     {
       question: "இந்தச் செயலியை நான் எதற்குப் பயன்படுத்தலாம்?",
@@ -482,7 +490,7 @@ const ta: Messages = {
     {
       question: "நான் பதிவேற்றிய குறிப்புகள் நூலகத்தில் ஏன் தெரியவில்லை?",
       answer: "அனைத்துப் பதிவேற்றங்களும் முதலில் மதிப்பீட்டாளர் பரிசீலனைக்குச் செல்லும். அங்கீகரிக்கப்பட்ட பிறகே அவை பொதுவாகத் தெரியும்.",
-      note: "குறிப்புகளுக்குத் தெளிவான விளக்கத்தைச் சேர்க்காவிட்டால் நிர்வாகி அதை ஏற்க மாட்டார். மங்கலான படங்களைப் பதிவேற்ற வேண்டாம்.",
+      note: "அங்கீகாரத்திற்கு குறிப்புகளின் தெளிவான விளக்கம் தேவை. படங்கள் படிக்கக்கூடிய அளவுக்குத் தெளிவாக இருக்க வேண்டும்.",
     },
     {
       question: "நான் எந்தக் கோப்புகளைப் பதிவேற்றலாம், வரம்புகள் உள்ளனவா?",

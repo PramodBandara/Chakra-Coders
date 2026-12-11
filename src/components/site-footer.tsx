@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { LearnoraMark } from "@/components/learnora-mark";
 import { ADMIN_EMAIL } from "@/lib/access";
@@ -14,12 +13,8 @@ const team = [
 ];
 
 export function SiteFooter() {
-  const pathname = usePathname();
-
-  if (pathname !== "/") return null;
-
   return (
-    <footer className="w-full px-4 pb-20 sm:px-6 md:pb-6 lg:px-10">
+    <footer className="w-full px-4 pb-10 sm:px-6 md:pb-8 lg:px-10">
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-2 items-start gap-x-4 gap-y-6 pt-8 sm:grid-cols-3">
           <section aria-labelledby="footer-team-title" className="order-2 sm:order-1">
@@ -36,6 +31,7 @@ export function SiteFooter() {
                     className="inline-flex items-center gap-0.5 hover:text-ink"
                   >
                     {name}
+                    <span className="sr-only">(opens in a new tab)</span>
                     <ArrowUpRight aria-hidden="true" className="size-3" />
                   </a>
                 </li>
@@ -58,7 +54,7 @@ export function SiteFooter() {
                 <Link href="/dashboard" className="hover:text-ink">Dashboard</Link>
               </li>
               <li>
-                <a href={`mailto:${ADMIN_EMAIL}`} className="hover:text-ink">Contact - Email</a>
+                <a href={`mailto:${ADMIN_EMAIL}`} className="hover:text-ink">Email us</a>
               </li>
             </ul>
           </nav>
@@ -66,7 +62,7 @@ export function SiteFooter() {
 
         <div className="mt-8 rounded-full border-t-[3px] border-ink" />
         <p className="pt-2 text-center text-xs text-ink/80">
-          © 2026 Learnora. All rights reserved.
+          © {new Date().getFullYear()} Learnora. All rights reserved.
         </p>
       </div>
     </footer>

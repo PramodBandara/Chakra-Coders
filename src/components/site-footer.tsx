@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { LearnoraMark } from "@/components/learnora-mark";
 import { ADMIN_EMAIL } from "@/lib/access";
@@ -13,6 +14,10 @@ const team = [
 ];
 
 export function SiteFooter() {
+  const pathname = usePathname();
+
+  if (pathname !== "/") return null;
+
   return (
     <footer className="w-full px-4 pb-10 sm:px-6 md:pb-8 lg:px-10">
       <div className="mx-auto max-w-6xl">
